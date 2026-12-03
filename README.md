@@ -9,6 +9,7 @@ El técnico agrícola habla al móvil en la parcela. La IA le rellena el papeleo
 | Archivo | Qué es |
 |---|---|
 | `idea-simple-inversores.md` | La idea explicada de forma sencilla (fuente del PDF para inversores) |
+| `KANBAN.md` | Qué queda, quién lo hace y qué está bloqueado |
 | `SPEC-mvp.md` | Especificación del MVP: criterios de aceptación, reglas, casos límite, tareas |
 | `oportunidad-extremadura-rifex-atesve.md` | Investigación: RIFEX, ayudas ATESVE, base legal, fuentes |
 | `plan-negocio-inversor.md` / `.pdf` | Plan de negocio completo |
