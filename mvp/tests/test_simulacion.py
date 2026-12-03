@@ -37,3 +37,5 @@ def test_demo_completa_de_principio_a_fin(tmp_path, capsys):
     assert (tmp_path / "rifex.csv").read_text(encoding="utf-8").count("\n") >= 2
     wb = load_workbook(tmp_path / "memoria_2026.xlsx")
     assert list(wb["3 Clima"].iter_rows(values_only=True))[0][0] == "Mes"  # clima (simulado) presente
+    panel = (tmp_path / "panel.html").read_text(encoding="utf-8")
+    assert 'data-socio="S1" data-nivel="ROJO"' in panel and "SIMULADO" in panel

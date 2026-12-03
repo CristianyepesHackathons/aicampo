@@ -239,6 +239,10 @@ def main(argv: list[str] | None = None) -> int:
     clima = clima_mensual_siar("DEMO01", 2026, hoy=date(2026, 12, 1), token="simulado", http_get=siar_simulado)
     print(f"   📚 {generar_memoria_xlsx(alm, 'T1', catalogo, 2026, salida / 'memoria_2026.xlsx', clima=clima, motivo_sin_clima=None)}"
           "  (clima [SIMULADO])")
+    from .panel import generar_panel_html
+    panel = generar_panel_html(alm, "T1", catalogo, zonas=zonas, temp_media=lambda m: temp if m == "Don Benito" else None,
+                               config=CFG, hoy=date(2026, 10, 7), ruta=salida / "panel.html", simulado=True)
+    print(f"   🚦 panel de fincas: {panel}  ← ábrelo en el navegador")
     alm.cerrar()
 
     print("\n━━ QUÉ ES REAL Y QUÉ ES SIMULADO")

@@ -205,6 +205,19 @@ def cmd_memoria(args, alm):
     return 0
 
 
+def cmd_panel(args, alm):
+    """Panel HTML con el semáforo de todas las fincas del técnico."""
+    _requerir(args, "catalogo", "config")
+    from .panel import generar_panel_html
+    cfg_sem, _ = cargar_config(args.config)
+    hoy = date.fromisoformat(args.hoy) if args.hoy else date.today()
+    ruta = generar_panel_html(alm, args.tecnico, cargar_catalogo(args.catalogo),
+                              zonas=cargar_zonas(args.zonas) if args.zonas else [], temp_media=_temperaturas(args, hoy),
+                              config=cfg_sem, hoy=hoy, ruta=args.salida)
+    print(f"panel: {ruta}")
+    return 0
+
+
 def cmd_exportar(args, alm):
     if args.libro:
         print(f"libro: {exportar_libro_xlsx(alm, args.tecnico, args.libro)}")
@@ -293,6 +306,12 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--estacion")
     s.add_argument("--hoy")
 
+    s = sub.add_parser("panel")
+    s.add_argument("--salida", required=True)
+    s.add_argument("--zonas")
+    s.add_argument("--temp", type=float)
+    s.add_argument("--hoy")
+
     s = sub.add_parser("exportar")
     s.add_argument("--libro")
     s.add_argument("--rifex")
@@ -308,7 +327,7 @@ def construir_parser() -> argparse.ArgumentParser:
 
 
 COMANDOS = {"procesar": cmd_procesar, "corregir": cmd_corregir, "confirmar": cmd_confirmar,
-            "semaforo": cmd_semaforo, "exportar": cmd_exportar, "memoria": cmd_memoria, "aviso": cmd_aviso}
+            "semaforo": cmd_semaforo, "exportar": cmd_exportar, "memoria": cmd_memoria, "panel": cmd_panel, "aviso": cmd_aviso}
 
 
 def main(argv: list[str] | None = None) -> int:

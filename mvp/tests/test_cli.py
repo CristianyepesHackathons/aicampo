@@ -225,3 +225,12 @@ def test_memoria_por_cli_con_siar(entorno, capsys, monkeypatch):
     assert main(base + ["memoria", "--anio", "2026", "--salida", str(tmp / "m.xlsx"), "--hoy", "2026-01-02"]) == 0
     assert "Id=BA01" in urls[0]
     assert list(load_workbook(tmp / "m.xlsx")["3 Clima"].iter_rows(values_only=True))[1] == (1, 9.0, 1.0, 1)
+
+
+def test_panel_por_cli(entorno, capsys):
+    tmp, base = entorno
+    procesar(base, tmp); main(base + ["confirmar", "--ficha", "1"])
+    assert main(base + ["panel", "--salida", str(tmp / "p.html"), "--zonas", str(tmp / "zonas.csv"),
+                        "--temp", "24", "--hoy", "2026-10-07"]) == 0
+    html = (tmp / "p.html").read_text(encoding="utf-8")
+    assert 'data-socio="S1" data-nivel="ROJO"' in html and 'data-socio="S2" data-nivel="NARANJA"' in html
