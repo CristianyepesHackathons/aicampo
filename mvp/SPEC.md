@@ -1,6 +1,6 @@
 # SPEC · MVP "Diario de visitas por voz + semáforo por finca"
 
-Versión 0.1 · 3 dic 2026 · Fuente de la idea: `idea-simple-inversores.pdf` (secciones 4–8).
+Versión 0.1 · 3 dic 2026 · Fuente de la idea: `Idea-negocio-IA-campo-FINAL.pdf` (secciones 4–8).
 Etiquetas: **[DATO]** fuente oficial leída · **[DECISIÓN]** tomada por el equipo · **[ABIERTO]** sin resolver.
 
 ## 1. Problema y usuario

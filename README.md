@@ -152,8 +152,7 @@ Además, `diario-evaluar` mide la calidad de la IA con audios reales.
 |---|---|
 | [`KANBAN.md`](KANBAN.md) | **Qué queda**: lo simulado, lo fijado a mano en el código y los siguientes pasos |
 | [`DEMO.md`](DEMO.md) | Guion de la presentación y respuestas a preguntas probables |
-| [`SPEC-mvp.md`](SPEC-mvp.md) | Especificación: criterios de aceptación, reglas y casos límite |
-| `idea-simple-inversores.md` · `Idea-negocio-IA-campo-FINAL.pdf` | La idea explicada de forma sencilla, para inversores |
-| `lista-atesve.md` · `atesve-extremadura.csv` | Las 119 ATESVE (DOE 2026) y la lista de llamadas de olivar |
-| `oportunidad-extremadura-rifex-atesve.md` | Investigación: RIFEX, ayudas y base legal |
-| `plan-negocio-inversor.md` · `estrategia-negocio-ia-campo.md` · `investigacion-ia-agricultura-espana.md` | Plan de negocio, estrategia y competencia |
+| [`mvp/SPEC.md`](mvp/SPEC.md) | Especificación técnica: criterios de aceptación, reglas y casos límite |
+| `Idea-negocio-IA-campo-FINAL.pdf` | La idea explicada de forma sencilla, para inversores |
+
+El material de trabajo (investigación de mercado, plan de negocio, lista y contactos de las ATESVE, borradores de emails) está en la carpeta **`desarrollo/`**, solo en local y fuera del repo (`.gitignore`).

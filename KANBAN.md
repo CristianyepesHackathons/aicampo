@@ -12,10 +12,10 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
 ## 🔥 Esta semana (equipo)
 - [ ] 🔴👤 **Llamar a Sanidad Vegetal (924 002000)** y preguntar por la persona responsable de RIFEX y de las ATESVE.
   - **Hecha cuando:** tenemos nombre y email de esa persona.
-- [ ] 🔴👤 **Enviar el email A** (archivo local `contacto-sanidad-vegetal.md`). Pide tres cosas: API o formato de RIFEX, si aceptarían el Anexo IX y cuándo sale la convocatoria de 2027. Además, **10 minutos en la reunión de coordinación de olivar**.
+- [ ] 🔴👤 **Enviar el email A** (`desarrollo/contacto-sanidad-vegetal.md`, solo en local). Pide tres cosas: API o formato de RIFEX, si aceptarían el Anexo IX y cuándo sale la convocatoria de 2027. Además, **10 minutos en la reunión de coordinación de olivar**.
   - **Hecha cuando:** está enviado y guardada la fecha.
 - [ ] 👤 **Decidir en equipo el email B** del mismo archivo local: si se envía y quién lo firma.
-- [ ] 🔴👤 **Llamar a UPA-UCE (6 ATESVE) y APAG-ASAJA (8 ATESVE)** para pedir contacto con sus técnicos de olivar (`lista-atesve.md`).
+- [ ] 🔴👤 **Llamar a UPA-UCE (6 ATESVE) y APAG-ASAJA (8 ATESVE)** para pedir contacto con sus técnicos de olivar (`desarrollo/lista-atesve.md`, solo en local).
   - **Hecha cuando:** tenemos 5 técnicos con fecha de entrevista.
 - [ ] 👤 **Pasar a Claude los usuarios de GitHub** de los compañeros para darles acceso al repo.
 - [ ] 👤 **Si se compartió el PDF v1, enviar la v2** (`~/Desktop/Idea-negocio-IA-campo-FINAL-v2.pdf`), que tiene las cifras corregidas.
@@ -115,17 +115,17 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
 - [ ] 🤖 **Servidor de producción:** sustituir `wsgiref` (ver 🔧 y 🚀).
 - [ ] 🤖👤 **Campo "hora de grabación"** dicho por el técnico. WhatsApp solo da la hora de llegada (SPEC §10.4). Antes hay que decidir el diseño, porque hoy las fechas no las pone la IA.
 - [ ] 👤 **Revisar la licencia de SIGPAC** antes de automatizar descargas.
-- [ ] 👤 **Rellenar el plan para inversores** (`plan-negocio-inversor.md`): nombre, equipo y cuánto pedimos.
+- [ ] 👤 **Rellenar el plan para inversores** (`desarrollo/plan-negocio-inversor.md`): nombre, equipo y cuánto pedimos.
 - [ ] 👤 **Repetir el modelo en otras comunidades:** ATRIA de Aragón, Madrid y Castilla y León, y RAIF en Andalucía. Hay que leer sus obligaciones.
 
 ---
 
 ## ✅ Hecho
-- [x] Investigación: competidores, normativa, RIFEX, ayudas ATESVE (`oportunidad-extremadura-rifex-atesve.md`).
+- [x] Investigación: competidores, normativa, RIFEX, ayudas ATESVE (`desarrollo/`).
 - [x] Plan de negocio y PDF sencillo para inversores, v2 con las cifras corregidas.
-- [x] Lista oficial de las **119 ATESVE** (27 de olivar), con importes de 2025 y contactos encontrados (`lista-atesve.md`, `atesve-extremadura.csv`).
+- [x] Lista oficial de las **119 ATESVE** (27 de olivar), con importes de 2025 y contactos encontrados (`desarrollo/lista-atesve.md`, `desarrollo/atesve-extremadura.csv`).
 - [x] Borradores de emails a Sanidad Vegetal, con contactos verificados (archivo local, fuera del repo).
-- [x] SPEC del MVP (`SPEC-mvp.md`).
+- [x] SPEC del MVP (`mvp/SPEC.md`).
 - [x] **MVP T1–T10:**
   - catálogo SIGPAC;
   - validación;

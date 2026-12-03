@@ -30,3 +30,6 @@ demo_salida/
 !.env.example
 deploy/.env
 deploy/datos/
+
+# Material de trabajo (investigación, plan, contactos): solo en local, fuera del repo
+desarrollo/
