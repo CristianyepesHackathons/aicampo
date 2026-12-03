@@ -157,3 +157,20 @@ def test_no_se_edita_un_aviso_enviado(alm, borrador):
 def test_borrador_inexistente(alm):
     with pytest.raises(KeyError):
         enviar(alm, 999, emisor=Emisor(), ahora=T0)
+
+
+# --- mensaje + fichas en una sola transacción ---
+def test_guardar_mensaje_y_fichas_atomico(alm):
+    ids = alm.guardar_fichas_de_mensaje("T1", "wamid.7", [{"a": 1}, {"a": 2}], ahora=T0)
+    assert len(ids) == 2
+    assert alm.guardar_fichas_de_mensaje("T1", "wamid.7", [{"a": 3}], ahora=T0) is None  # ya visto
+    assert len(alm.fichas_borrador("T1")) == 2
+
+
+def test_si_falla_al_guardar_el_mensaje_no_queda_marcado(alm):
+    # KILLS: un fallo a mitad marca el audio como procesado y el reintento lo descarta para siempre
+    with pytest.raises(TypeError):
+        alm.guardar_fichas_de_mensaje("T1", "wamid.8", [{"a": 1}, {"malo": object()}], ahora=T0)
+    assert alm.fichas_borrador("T1") == []
+    assert alm.mensaje_visto("wamid.8") is False
+    assert alm.guardar_fichas_de_mensaje("T1", "wamid.8", [{"a": 1}], ahora=T0) is not None

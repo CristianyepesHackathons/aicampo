@@ -1,0 +1,13 @@
+# ⚠ UMBRALES SINTÉTICOS para la demo. NO son valores agronómicos: los fija el técnico de cada ATESVE.
+[semaforo]
+umbral_amarillo = 1      # capturas por trampa y día
+umbral_naranja = 5
+umbral_rojo = 10
+temp_fav_min = 20        # °C, temperatura media favorable a la plaga
+temp_fav_max = 30
+max_edad_zona_dias = 7
+max_edad_conteo_dias = 10
+nivel_aviso = "NARANJA"
+
+[validacion]
+max_capturas = 500

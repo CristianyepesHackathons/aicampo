@@ -5,7 +5,7 @@ El código no trae umbrales agronómicos: todos vienen de ConfigSemaforo, que fi
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 
 from .modelo import Nivel, Parcela, normalizar
 
@@ -122,3 +122,17 @@ def calcular_nivel(parcela: Parcela, *, zonas: list[Zona], conteos: list[Conteo]
         motivos.append(f"clima no favorable ({temp_media:.1f} °C)")
 
     return ResultadoSemaforo(nivel=base, motivos=motivos)
+
+
+def conteos_desde_fichas(fichas: list[dict]) -> list[Conteo]:
+    """Fichas del almacén → conteos para el semáforo. Las que no tienen capturas no son conteos."""
+    conteos = []
+    for f in fichas:
+        if f.get("capturas") is None or not f.get("fecha_grabacion") or f.get("municipio") is None:
+            continue
+        conteos.append(Conteo(
+            parcela=(normalizar(f["municipio"]), f["poligono"], f["parcela"], f["recinto"]),
+            fecha=datetime.fromisoformat(f["fecha_grabacion"]).date(),
+            capturas=f["capturas"], dias_exposicion=f.get("dias_exposicion"),
+            confirmada=f.get("estado") == "confirmada"))
+    return conteos

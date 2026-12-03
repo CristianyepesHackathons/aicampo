@@ -22,21 +22,41 @@ Requiere Python ≥ 3.12.
 cd mvp
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest -q
+.venv/bin/pytest -q              # tests
+bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintéticos (sin API)
 ```
+
+### Uso real (fase A): el equipo procesa los audios que mandan los técnicos
+1. **Transcribir el audio.** La API de Claude no acepta audio: la transcripción es una pieza aparte, todavía por decidir.
+2. **Procesar** (necesita credenciales de la API en la variable `ANTHROPIC_API_KEY`; **nunca en el repo**):
+   ```bash
+   .venv/bin/diario --db datos_reales/t1.sqlite --tecnico T1 --catalogo datos_reales/catalogo_t1.csv \
+       --config datos_reales/config_t1.toml \
+       procesar --mensaje-id <id> --fecha-grabacion 2026-10-07T09:30:00+02:00 --texto "Parcela 12 de Juan, 8 moscas…"
+   ```
+3. Si sale **NO confirmable**, corregir con `corregir --ficha N --campo texto_parcela --valor "la del pozo"` y después `confirmar --ficha N`.
+4. Ver el riesgo de cada finca: `semaforo --zonas zonas.csv --temp 24`. La zona se apunta a mano desde el visor de RIFEX.
+5. Aviso al agricultor: `aviso crear` → el técnico lo lee → `aviso aprobar --hash …` → `aviso enviar`. En la fase A, el texto aprobado se copia a WhatsApp a mano.
+6. Exportar: `exportar --libro libro.xlsx --rifex rifex.csv`.
+
+**Modelo:**
+- Por defecto, `claude-opus-5-5`, con respaldo automático del servidor si el modelo rechaza la petición.
+- Se cambia con `DIARIO_MODELO`, por ejemplo `claude-haiku-5-5`, que es más barato. **Decidirlo midiendo con audios reales.**
 
 | Módulo | Qué hace |
 |---|---|
+| `extraccion.py` | Transcripción → fichas con un esquema JSON estricto. Lo que no se dijo queda `null`; la fecha y los datos del socio no los decide la IA |
 | `catalogo.py` | Socios y parcelas SIGPAC del técnico. Si hay duda entre varias parcelas, pregunta; nunca elige sola |
-| `validacion.py` | Revisa la ficha que devuelve la IA. Los datos del socio salen del catálogo, nunca de la IA |
+| `validacion.py` | Revisa la ficha que devuelve la IA. Los datos del socio salen del catálogo |
 | `semaforo.py` | Semáforo por finca: zona + conteo + clima. Sin datos da "sin datos", nunca verde |
-| `almacen.py` | Base de datos SQLite: fichas, mensajes ya vistos (sin duplicados), avisos |
+| `almacen.py` | Base de datos SQLite. El mensaje y sus fichas se guardan juntos, en una sola operación (sin duplicados y sin pérdidas) |
 | `avisos.py` | Ningún aviso sale sin el "Sí" del técnico, sobre ese mismo texto, en las últimas 48 h, y una sola vez |
 | `exportar.py` | Excel del libro de visitas (anexo V) y CSV de conteos para RIFEX |
+| `cli.py` | Línea de comandos de la fase A: `procesar`, `corregir`, `confirmar`, `semaforo`, `aviso`, `exportar` |
 
 **Estado:**
-- Terminado: T1–T7, con la historia de Juan del PDF probada de principio a fin.
-- Pendiente: T8, la extracción del audio a la ficha con IA. Ver `SPEC-mvp.md` §10–11.
+- T1–T8 terminadas: 107 tests.
+- **Sin probar todavía:** la llamada real a la API de Claude (no hay credenciales en este equipo) y la transcripción de audio.
 
 ## Reglas del proyecto
 - **Nunca subir datos reales de agricultores** (NIF, teléfonos, audios). El `.gitignore` los bloquea.

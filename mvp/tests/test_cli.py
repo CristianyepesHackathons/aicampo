@@ -1,0 +1,122 @@
+"""CLI de la fase A, ejecutada por su punto de entrada real (main) con archivos y SQLite reales.
+La IA se sustituye con --salida-ia (JSON ya extraído), que también es el modo sin clave de API."""
+import json
+
+import pytest
+from openpyxl import load_workbook
+from diario.cli import main
+
+CONFIG = """
+[semaforo]
+umbral_amarillo = 1
+umbral_naranja = 5
+umbral_rojo = 10
+temp_fav_min = 20
+temp_fav_max = 30
+max_edad_zona_dias = 7
+max_edad_conteo_dias = 10
+nivel_aviso = "NARANJA"
+
+[validacion]
+max_capturas = 500
+"""
+FICHA = {"actividad": "visita", "municipio": None, "poligono": None, "parcela": None, "recinto": None,
+         "texto_parcela": "parcela 12", "nombre_socio": None, "motivo": "trampa", "diagnostico": "mosca",
+         "recomendacion": "vigilar", "tiempo_min": 15, "plaga": "mosca del olivo", "capturas": 8,
+         "trampa_id": "MP-1", "dias_exposicion": 1, "requiere_firma": False}
+
+
+@pytest.fixture
+def entorno(tmp_path, escribir_catalogo):
+    cat = escribir_catalogo("""
+        S1,Juan Pérez,00000000T,600000001,H,Don Benito,5,12,1,olivar,picual,3.5,parcela 12
+        S2,María Gómez,00000001R,600000002,M,Don Benito,5,13,2,olivar,manzanilla,2.0,la del pozo
+    """)
+    (tmp_path / "config.toml").write_text(CONFIG, encoding="utf-8")
+    (tmp_path / "zonas.csv").write_text("municipio,fecha,nivel\nDon Benito,2026-10-05,AMARILLO\n", encoding="utf-8")
+    (tmp_path / "ia.json").write_text(json.dumps({"fichas": [FICHA]}), encoding="utf-8")
+    base = ["--db", str(tmp_path / "d.sqlite"), "--tecnico", "T1", "--catalogo", str(cat),
+            "--config", str(tmp_path / "config.toml")]
+    return tmp_path, base
+
+
+def procesar(base, tmp, mensaje="wamid.1"):
+    return main(base + ["procesar", "--mensaje-id", mensaje, "--fecha-grabacion", "2026-10-07T09:30:00+00:00",
+                        "--salida-ia", str(tmp / "ia.json"), "--ahora", "2026-10-07T11:00:00+00:00"])
+
+
+def test_flujo_completo_fase_a(entorno, capsys):
+    tmp, base = entorno
+    assert procesar(base, tmp) == 0
+    assert "ficha 1" in capsys.readouterr().out
+    assert procesar(base, tmp) == 0  # reintento del mismo mensaje
+    assert "ya procesado" in capsys.readouterr().out
+    assert main(base + ["confirmar", "--ficha", "1"]) == 0
+    assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--temp", "24", "--hoy", "2026-10-07"]) == 0
+    out = capsys.readouterr().out
+    assert "S1" in out and "ROJO" in out and "S2" in out and "AMARILLO" in out
+    assert main(base + ["exportar", "--libro", str(tmp / "l.xlsx"), "--rifex", str(tmp / "r.csv")]) == 0
+    assert len(list(load_workbook(tmp / "l.xlsx").active.iter_rows())) == 2
+
+
+def test_ficha_no_confirmable_se_guarda_pero_avisa(entorno, capsys):
+    tmp, base = entorno
+    (tmp / "ia.json").write_text(json.dumps({"fichas": [dict(FICHA, texto_parcela="la del molino")]}), encoding="utf-8")
+    assert procesar(base, tmp) == 0
+    out = capsys.readouterr().out
+    assert "NO confirmable" in out
+    assert main(base + ["confirmar", "--ficha", "1"]) == 2  # bloqueado: no se confirma lo que no está validado
+
+
+def test_aviso_crear_aprobar_enviar(entorno, capsys):
+    tmp, base = entorno
+    assert main(base + ["aviso", "crear", "--socio", "S1", "--texto", "Juan, revisa la parcela 12.",
+                        "--ahora", "2026-10-07T12:00:00+00:00"]) == 0
+    out = capsys.readouterr().out
+    h = out.split("hash=")[1].split()[0]
+    assert main(base + ["aviso", "enviar", "--id", "1", "--ahora", "2026-10-07T12:01:00+00:00"]) == 2  # sin aprobar
+    capsys.readouterr()
+    assert main(base + ["aviso", "aprobar", "--id", "1", "--hash", h, "--ahora", "2026-10-07T12:01:00+00:00"]) == 0
+    assert main(base + ["aviso", "enviar", "--id", "1", "--ahora", "2026-10-07T12:02:00+00:00"]) == 0
+    assert "600000001" in capsys.readouterr().out
+    assert main(base + ["aviso", "enviar", "--id", "1", "--ahora", "2026-10-07T12:03:00+00:00"]) == 2  # no dos veces
+
+
+def test_config_invalida_falla_con_mensaje(entorno, capsys):
+    tmp, base = entorno
+    (tmp / "config.toml").write_text(CONFIG.replace("umbral_rojo = 10", "umbral_rojo = 2"), encoding="utf-8")
+    assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--hoy", "2026-10-07"]) == 2
+    assert "umbrales" in capsys.readouterr().err
+
+
+def test_procesar_sin_texto_ni_salida_ia_falla(entorno, capsys):
+    tmp, base = entorno
+    assert main(base + ["procesar", "--mensaje-id", "m", "--fecha-grabacion", "2026-10-07T09:30:00+00:00"]) == 2
+
+
+def test_corregir_parcela_ambigua_y_confirmar(entorno, capsys):
+    # El técnico responde "es la de María" → se corrige el dato de entrada y se vuelve a validar
+    tmp, base = entorno
+    (tmp / "ia.json").write_text(json.dumps({"fichas": [dict(FICHA, texto_parcela="la del molino")]}), encoding="utf-8")
+    procesar(base, tmp)
+    assert main(base + ["corregir", "--ficha", "1", "--campo", "texto_parcela", "--valor", "la del pozo",
+                        "--ahora", "2026-10-07T11:05:00+00:00"]) == 0
+    assert "confirmable" in capsys.readouterr().out
+    assert main(base + ["confirmar", "--ficha", "1"]) == 0
+
+
+def test_corregir_campo_desconocido_falla(entorno):
+    tmp, base = entorno
+    procesar(base, tmp)
+    assert main(base + ["corregir", "--ficha", "1", "--campo", "nif", "--valor", "X"]) == 2
+
+
+def test_conteos_desde_fichas_solo_confirmadas_con_capturas(catalogo_juan):
+    from diario.semaforo import conteos_desde_fichas
+    base = {"municipio": "Don Benito", "poligono": 5, "parcela": 12, "recinto": 1,
+            "fecha_grabacion": "2026-10-07T09:30:00+00:00", "dias_exposicion": 1}
+    fichas = [dict(base, capturas=8, estado="confirmada"), dict(base, capturas=None, estado="confirmada"),
+              dict(base, capturas=3, estado="borrador")]
+    c = conteos_desde_fichas(fichas)
+    assert [(x.capturas, x.confirmada) for x in c] == [(8, True), (3, False)]
+    assert c[0].parcela == catalogo_juan[0].clave and str(c[0].fecha) == "2026-10-07"

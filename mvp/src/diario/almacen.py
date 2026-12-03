@@ -48,6 +48,29 @@ class Almacen:
         cur = self.con.execute("INSERT OR IGNORE INTO mensajes VALUES (?, ?)", (mensaje_id, ahora.isoformat()))
         return cur.rowcount == 1
 
+    def mensaje_visto(self, mensaje_id: str) -> bool:
+        return self.con.execute("SELECT 1 FROM mensajes WHERE mensaje_id=?", (mensaje_id,)).fetchone() is not None
+
+    def guardar_fichas_de_mensaje(self, tecnico_id: str, mensaje_id: str, fichas: list[dict], *,
+                                  ahora: datetime) -> list[int] | None:
+        """Registra el mensaje y guarda sus fichas en UNA transacción. None si el mensaje ya se procesó.
+
+        Si algo falla, no queda nada: ni fichas a medias ni el mensaje marcado (el reintento funciona).
+        """
+        self.con.execute("BEGIN IMMEDIATE")
+        try:
+            nuevo = self.con.execute("INSERT OR IGNORE INTO mensajes VALUES (?, ?)",
+                                     (mensaje_id, ahora.isoformat())).rowcount == 1
+            if not nuevo:
+                self.con.execute("ROLLBACK")
+                return None
+            ids = [self.guardar_ficha(tecnico_id, f, mensaje_id=mensaje_id, ahora=ahora) for f in fichas]
+            self.con.execute("COMMIT")
+            return ids
+        except BaseException:
+            self.con.execute("ROLLBACK")
+            raise
+
     # --- fichas ---
     def guardar_ficha(self, tecnico_id: str, datos: dict, *, mensaje_id: str | None, ahora: datetime) -> int:
         cur = self.con.execute(
