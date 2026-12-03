@@ -39,6 +39,37 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
   - **No:** se revisa qué dolor apareció en las entrevistas y se decide otra entrada.
 - [ ] 👤 **Contrato de encargado del tratamiento (RGPD)** con la ATESVE del piloto, revisado por un abogado, **antes** de recibir datos reales.
 
+## 🎭 De simulado a real (lo que la demo simula: `mvp/src/diario/simulacion.py`)
+| Simulado hoy | Pieza real que ya existe | Qué falta para hacerlo real | Quién |
+|---|---|---|---|
+| `extraer_simulado`: reglas fijas en lugar de IA | `extraccion.extraer_fichas` (Claude, esquema estricto) | `ANTHROPIC_API_KEY`, probar con 10 frases y medir el coste por ficha | 👤 clave → 🤖 prueba |
+| `transcribir_simulado`: el "audio" ya es texto | Hueco `transcribir` en `servidor.py` | Decidir el proveedor de transcripción e implementar el adaptador con sus tests | 👤 decisión → 🤖 código |
+| `siar_simulado`: temperaturas sintéticas | `clima.temp_media_siar` y `clima_mensual_siar` | `SIAR_TOKEN` (REGEUS) y los códigos de estación en `[clima.estaciones]` | 👤 → 🤖 prueba |
+| `WhatsAppSimulado`: imprime en vez de enviar | `whatsapp.ClienteWhatsApp` + `diario-servidor` | Alta de empresa en Meta, plantilla `aviso_plaga` aprobada, 4 secretos y HTTPS público | 👤 Meta → 🤖 despliegue |
+| Zona RIFEX apuntada a mano | `zonas.csv` / `Zona` | Acuerdo con Sanidad Vegetal y su API o formato. Hasta entonces se apunta a mano | 👤 Junta → 🤖 conector |
+| CSV propio para RIFEX | `exportar_rifex_csv` | Formato oficial de importación de RIFEX | 👤 Junta → 🤖 |
+| Catálogo, agricultores y umbrales inventados | `catalogo.csv` + `config.toml` | Lista real de socios de la ATESVE piloto y umbrales fijados por su técnico. **Requiere el contrato RGPD** | 👤 ATESVE |
+| Fecha y hora de la demo fijas | Reloj real (`datetime.now`) en `diario-servidor` | Nada: en el servidor real ya se usa la hora real | ✅ |
+
+## 📈 Cómo escala (para explicarlo y planificarlo)
+1. **Extremadura (laboratorio):** de 1 a 3 ATESVE de olivar, luego las 27 de olivar y después las 119 con todos sus cultivos.
+   - El código no cambia, solo la configuración: cultivo, plaga, umbrales y catálogo.
+   - **Pendiente técnico:** soporte multi-plaga por cultivo (hoy el MVP asume una plaga en el semáforo) y un catálogo por técnico dentro de la misma ATESVE.
+2. **Otras comunidades:** ATRIA (Aragón, Madrid, Castilla y León…) y la red RAIF de Andalucía.
+   - **Pendiente de investigación:** leer sus obligaciones (libro de visitas, red de avisos, memoria) y adaptar `exportar` y `memoria` a cada formato.
+   - El núcleo (voz → ficha → semáforo → aviso aprobado) se reutiliza.
+3. **Agricultor (segundo cliente):** cuaderno digital (CUE) por WhatsApp con el mismo historial de parcela.
+   - Requiere inscribirse en el Registro de Entidades Habilitadas de CUE Comerciales.
+4. **Europa:** la gestión integrada de plagas es obligatoria en toda la UE (Directiva 2009/128/CE).
+   - Por cada país: idioma, red oficial de avisos y formatos.
+5. **Técnico para escalar** (después del piloto):
+   - servidor de producción en lugar de `wsgiref`;
+   - Postgres en lugar de SQLite cuando haya varias ATESVE;
+   - colas para procesar audios;
+   - monitorización;
+   - copias de seguridad;
+   - multi-tenant (un espacio por ATESVE).
+
 ## ⛔ Código pendiente (Claude, bloqueado)
 - [ ] 🤖 ⛔ (falta API key) **Probar la extracción real con 10 frases de técnico.**
   - **Hecha cuando:** las 10 salen bien o con "falta", sin datos inventados, y conocemos el coste por ficha.
@@ -77,5 +108,6 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
   - borrador de la memoria anual.
 - [x] Clima automático de SiAR (código hecho; la conexión real está bloqueada, ver arriba).
 - [x] Fase B, webhook de WhatsApp (código hecho y probado como proceso real; falta Meta).
-- [x] **196 tests**, tests de mutación y CI de GitHub en verde en cada push.
+- [x] **199 tests**, tests de mutación y CI de GitHub en verde en cada push.
 - [x] Repo privado `CristianyepesHackathons/aicampo`.
+- [x] **Modo simulación para la presentación** (`diario-demo`): la historia de Juan completa por WhatsApp simulado, con el núcleo real y todo lo simulado marcado. Guion en `DEMO.md`.

@@ -26,3 +26,4 @@ rifex*.csv
 # Sistema
 .DS_Store
 .claude/settings.local.json
+demo_salida/

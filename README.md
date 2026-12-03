@@ -9,6 +9,7 @@ El técnico agrícola habla al móvil en la parcela. La IA le rellena el papeleo
 | Archivo | Qué es |
 |---|---|
 | `idea-simple-inversores.md` | La idea explicada de forma sencilla (fuente del PDF para inversores) |
+| `DEMO.md` | Guion para presentar la demo (`diario-demo`), con respuestas a las preguntas probables |
 | `KANBAN.md` | Qué queda, quién lo hace y qué está bloqueado |
 | `SPEC-mvp.md` | Especificación del MVP: criterios de aceptación, reglas, casos límite, tareas |
 | `oportunidad-extremadura-rifex-atesve.md` | Investigación: RIFEX, ayudas ATESVE, base legal, fuentes |
@@ -25,6 +26,7 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q              # tests
 bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintéticos (sin API)
+.venv/bin/diario-demo --salida demo_salida --pausa 2   # demo COMPLETA de la presentación (WhatsApp, IA, SiAR simulados)
 ```
 
 ### Uso real (fase A): el equipo procesa los audios que mandan los técnicos
@@ -62,7 +64,7 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 | `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
 
 **Estado:**
-- T1–T10 (incluido el borrador de memoria anual), el clima de SiAR y la fase B (WhatsApp) terminados: 196 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
+- T1–T10 (incluido el borrador de memoria anual), el clima de SiAR y la fase B (WhatsApp) terminados: 199 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
 - **Sin probar todavía:** las llamadas reales a Claude, SiAR y Meta (no hay credenciales en este equipo) y la transcripción de audio. El servidor sí se ha probado como proceso real con peticiones HTTP: verificación, firma y log.
 
 ### Fase B: WhatsApp automático (`diario-servidor`)
