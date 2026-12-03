@@ -1,0 +1,19 @@
+[project]
+name = "diario"
+version = "0.1.0"
+description = "MVP: diario de visitas por voz + semáforo por finca para técnicos ATESVE"
+requires-python = ">=3.12"
+dependencies = ["openpyxl==3.1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

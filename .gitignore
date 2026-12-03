@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Datos: nunca datos reales de agricultores (NIF, teléfonos) en el repo
+*.sqlite
+*.sqlite3
+mvp/datos_reales/
+audios/
+*.ogg
+*.opus
+*.m4a
+
+# Salidas generadas
+*.xlsx
+rifex*.csv
+
+# Secretos
+.env
+.env.*
+*.key
+
+# Sistema
+.DS_Store
+.claude/settings.local.json
