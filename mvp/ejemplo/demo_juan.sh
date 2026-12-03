@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)
-D=(.venv/bin/diario --db "$OUT/demo.sqlite" --tecnico T1 --catalogo ejemplo/catalogo.csv --config ejemplo/config.toml)
+BIN=$([ -x .venv/bin/diario ] && echo .venv/bin/diario || echo diario)  # local: .venv; CI: instalado en el PATH
+D=("$BIN" --db "$OUT/demo.sqlite" --tecnico T1 --catalogo ejemplo/catalogo.csv --config ejemplo/config.toml)
 echo "== Miércoles: llega el audio del técnico (ya extraído por la IA) =="
 "${D[@]}" procesar --mensaje-id wamid.demo1 --fecha-grabacion 2026-10-07T09:30:00+02:00 --salida-ia ejemplo/ia_juan.json --ahora 2026-10-07T11:00:00+02:00
 echo "== El técnico confirma la ficha =="
