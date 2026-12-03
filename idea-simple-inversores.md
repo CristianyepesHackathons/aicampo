@@ -101,23 +101,27 @@ El técnico ahorra tiempo y el agricultor se entera antes. **Ganan los dos.**
 
 ---
 
-## 8. Lo primero que vamos a construir (el MVP)
+## 8. Lo que ya está construido (el MVP)
 
-**Un solo cultivo (olivo), una sola plaga (la mosca del olivo) y 3 técnicos.**
+**Un solo cultivo (olivo), una sola plaga (la mosca del olivo).** El programa ya existe y se ha probado con datos de ejemplo ✅.
 
-| Paso | Qué hace | ¿Funciona? |
+| Paso | Qué hace | Estado |
 |---|---|---|
-| 1 | El técnico manda un audio por WhatsApp | Lo vamos a medir |
-| 2 | La IA rellena la ficha de la visita y pone **"falta"** en lo que no oyó (nunca se lo inventa) | Lo vamos a medir |
-| 3 | El programa comprueba que la parcela existe y que el número tiene sentido | Lo vamos a medir |
-| 4 | Calcula el **semáforo** de cada finca con reglas sencillas que pone el técnico | Lo vamos a medir |
-| 5 | Prepara el Excel del diario y los datos para RIFEX | Lo vamos a medir |
-| 6 | Escribe el aviso al agricultor, que **solo sale si el técnico dice "Sí"** | Lo vamos a medir |
+| 1 | El técnico manda un mensaje por WhatsApp | ✅ Construido · 🤔 falta conectarlo a WhatsApp de verdad (alta en Meta) |
+| 2 | La IA rellena la ficha de la visita y pone **"falta"** en lo que no oyó (nunca se lo inventa) | ✅ Construido · 🤔 falta medirlo con audios reales |
+| 3 | El programa comprueba que la parcela existe y que el número tiene sentido | ✅ Construido y probado |
+| 4 | Calcula el **semáforo** de cada finca, con el tiempo de las estaciones públicas | ✅ Construido y probado · 🤔 falta conectarlo a las estaciones reales (clave de SiAR) |
+| 5 | Prepara el Excel del diario, los datos para RIFEX y el **borrador del libro de fin de año** con gráficas | ✅ Construido y probado · 🤔 el formato oficial de RIFEX hay que pedirlo a la Junta |
+| 6 | Escribe el aviso al agricultor, que **solo sale si el técnico dice "Sí"** | ✅ Construido y probado |
 
-**Cuándo diremos que funciona:**
-- con **50 audios reales**, el técnico corrige como mucho **1 de cada 10 datos**;
-- **ningún** aviso sale sin su "Sí";
-- la historia de Juan funciona de principio a fin con datos reales.
+**Cómo lo sabemos:**
+- **196 pruebas automáticas** que se repiten solas cada vez que cambiamos algo ✅;
+- la **historia de Juan** (sección 5) funciona de principio a fin en una demo ✅;
+- hemos metido **errores a propósito** en el programa y las pruebas los han cazado ✅.
+
+**Lo que falta medir con técnicos reales:**
+- con **50 audios reales**, que el técnico corrija como mucho **1 de cada 10 datos** 🤔;
+- que de verdad les **ahorre tiempo** 🤔.
 
 ---
 
@@ -162,7 +166,7 @@ El técnico ahorra tiempo y el agricultor se entera antes. **Ganan los dos.**
 
 1. ☎️ Hablar con **5 grupos de técnicos** (ATESVE): ¿cuántas horas pierden con el papeleo?
 2. 🏛️ Reunión con **Sanidad Vegetal** de la Junta: ¿nos dejan conectar con RIFEX? ¿Aceptan el ensayo innovador?
-3. 🧪 **Prueba con 3 técnicos:** nos mandan audios y les devolvemos el diario, el semáforo y el aviso hechos con nuestro programa. Con 50 audios medimos si acierta.
+3. 🧪 **Piloto con 2–3 técnicos de olivar:** usan el programa ya construido y, con 50 audios reales, medimos si acierta y si les ahorra tiempo.
 
 **Meta:** que 3 grupos digan *"sí, lo quiero y lo pago"*.
 

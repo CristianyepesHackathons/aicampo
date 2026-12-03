@@ -82,6 +82,23 @@ El grupo está **inferido por el primer dígito del expediente** 🤔: los nombr
 
 Ninguna es de olivar. Conviene preguntarles qué ensayo hicieron.
 
+## Cómo llegar a ellas (búsqueda web del 3 dic 2026)
+**El mejor canal 🤔⭐: las reuniones de coordinación de Sanidad Vegetal.** El anexo III de la convocatoria ✅ obliga al personal técnico de cada ATESVE a *"asistir a las reuniones periódicas de coordinación y seguimiento"* que organiza el Servicio de Sanidad Vegetal. Pedir 10 minutos en la reunión de olivar permite llegar a todos los técnicos a la vez. Está incluido en el email A de `contacto-sanidad-vegetal.md`.
+
+**Contactos encontrados.** Ninguno está confirmado en la web oficial de la entidad: hay que verificarlos al llamar.
+
+| Entidad | Dato | Fuente | Fiabilidad |
+|---|---|---|---|
+| Coop. Olivarera Cabeza del Buey (2013) | Tel. 924 600 361 / 924 632 659 · Ctra. Ex-322 km 1, Cabeza del Buey · web almagral.com | Directorio InfoAgro | 🤔 directorio |
+| Aceites Castillo de Hornachos (2002) | De Hornachos S. Coop. · Ctra. Puebla de la Reina s/n, Hornachos | DOE 2025 (autorización de la almazara) | ✅ dirección; sin teléfono |
+| Aequum Agrum (2026, y otras 4 ATESVE) | Avda. Badajoz s/n, Don Benito | DOE 2025 (convenio con la Junta) | ✅ dirección; sin teléfono |
+| UPA-UCE Extremadura (6 ATESVE) | Sede en Cáceres · tel. 927 503 378 · secretario general Óscar Llanos | Directorio + prensa | 🤔 teléfono de directorio |
+| APAG Extremadura ASAJA (8 ATESVE; hay 1 más de ASAJA Cáceres, otra organización) | Sede en Mérida (Polígono Cepansa) · presidente Juan Metidieri | Prensa | 🤔 sin teléfono |
+| La Unión de Extremadura (3 ATESVE) | Secretario general Luis Cortés | Prensa | 🤔 sin contacto |
+| Cooperativas Agro-alimentarias Extremadura (federación) | C/ Mérida de los Caballeros 8, Mérida | DOE 2025 | ✅ dirección; sin teléfono |
+
+**No encontrados:** El Lácara, APROCEX, Unolivar, La Unión Olivar Norte/Sur y el resto. Para estas, el canal es la reunión de coordinación, la organización a la que pertenecen o la propia cooperativa del pueblo.
+
 ## Siguiente paso
 - Los teléfonos y emails de cada ATESVE **no están en el DOE**. Se buscan por nombre de cooperativa o se piden al Servicio de Sanidad Vegetal.
 - El anuncio de 2026 lo firma la **Jefa de Servicio de Sanidad Vegetal**: a esa persona hay que dirigir el email A de `contacto-sanidad-vegetal.md`.
