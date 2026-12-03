@@ -13,17 +13,40 @@ python_valido() {
   command -v "$1" >/dev/null 2>&1 && "$1" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null
 }
 
-con_python() {
-  local py="$1"
-  local vbin="mvp/.venv/bin"
-  [ -d mvp/.venv/Scripts ] && vbin="mvp/.venv/Scripts"   # Windows (Git Bash)
-  if [ ! -x "$vbin/diario-demo" ] && [ ! -x "$vbin/diario-demo.exe" ]; then
-    echo "▶ Primera vez: instalando en mvp/.venv con $py ($("$py" --version 2>&1))…"
-    "$py" -m venv mvp/.venv
-    [ -d mvp/.venv/Scripts ] && vbin="mvp/.venv/Scripts"
-    "$vbin/python" -m pip install -q --upgrade pip
-    "$vbin/python" -m pip install -q -e mvp
+vbin_de() { if [ -d mvp/.venv/Scripts ]; then echo mvp/.venv/Scripts; else echo mvp/.venv/bin; fi; }
+
+ya_instalado() {
+  local vbin; vbin="$(vbin_de)"
+  [ -x "$vbin/diario-demo" ] || [ -x "$vbin/diario-demo.exe" ] || return 1
+  "$vbin/python" -c 'import diario' >/dev/null 2>&1
+}
+
+instalar_con() {   # instala con el Python dado; si algo falla, limpia y devuelve error para probar otro
+  local py="$1" vbin
+  echo "▶ Instalando en mvp/.venv con $py ($("$py" --version 2>&1))…"
+  rm -rf mvp/.venv
+  if "$py" -m venv mvp/.venv >/dev/null 2>&1 \
+     && vbin="$(vbin_de)" \
+     && "$vbin/python" -c 'import encodings, ssl' >/dev/null 2>&1 \
+     && "$vbin/python" -m pip install -q --upgrade pip >/dev/null 2>&1 \
+     && "$vbin/python" -m pip install -q -e mvp; then
+    return 0
   fi
+  echo "  ⚠ $py no ha servido (instalación de Python dañada o sin red). Pruebo otra opción…"
+  rm -rf mvp/.venv
+  return 1
+}
+
+con_python() {
+  local vbin
+  if ! ya_instalado; then
+    local ok=0
+    for c in python3.13 python3.12 python3.14 python3 python; do
+      if python_valido "$c" && instalar_con "$c"; then ok=1; break; fi
+    done
+    [ "$ok" = 1 ] || return 1
+  fi
+  vbin="$(vbin_de)"
   "$vbin/diario-demo" --salida "$SALIDA_ABS" --pausa "$PAUSA"
 }
 
@@ -40,9 +63,7 @@ con_docker() {
 if [ "${FORZAR_DOCKER:-0}" = "1" ]; then
   con_docker
 else
-  PY=""
-  for c in python3.13 python3.12 python3 python; do if python_valido "$c"; then PY="$c"; break; fi; done
-  if [ -n "$PY" ]; then con_python "$PY"; else echo "▶ No hay Python ≥ 3.12: uso Docker."; con_docker; fi
+  if ! con_python; then echo "▶ Sin un Python ≥ 3.12 que funcione: uso Docker."; con_docker; fi
 fi
 
 echo
