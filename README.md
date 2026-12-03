@@ -13,7 +13,21 @@ El técnico agrícola manda un mensaje o un audio por WhatsApp desde la parcela.
 
 ---
 
-## 1. Probarlo en 2 minutos (sin claves ni internet)
+## ⚡ Para el jurado y los compañeros: un solo comando
+```bash
+git clone https://github.com/CristianyepesHackathons/aicampo.git
+cd aicampo
+./demo.sh                 # para presentar despacio: PAUSA=2 ./demo.sh
+```
+- **Qué necesitas:** Python ≥ 3.12 **o** Docker. El script elige solo y, si un Python falla, prueba otro o pasa a Docker.
+- **Qué no necesitas:** claves ni cuentas.
+- **Qué genera:** la carpeta `demo_salida/`, con `panel.html` (ábrelo en el navegador), el libro de visitas, la memoria anual y el CSV para RIFEX.
+- **Windows:** usa Git Bash o WSL, o directamente `FORZAR_DOCKER=1 ./demo.sh`.
+- **Comprobado en cada push** en una máquina Linux limpia: por Python y por Docker.
+
+---
+
+## 1. Probarlo en 2 minutos, paso a paso (sin claves ni internet)
 Requiere Python ≥ 3.12.
 ```bash
 cd mvp
@@ -122,11 +136,12 @@ Cuando el técnico responde `SI 1-ab12cd34`, el aviso sale al agricultor con la 
 ### 2.8 Qué está comprobado del despliegue
 | Comprobación | Estado |
 |---|---|
-| La imagen se construye; usuario sin privilegios (uid 10001); `/salud` responde 200 y el healthcheck pasa a *healthy* | ✅ probado con Docker local |
+| La imagen se construye; usuario sin privilegios (uid 10001); `/salud` responde 200 y el healthcheck pasa a *healthy* | ✅ probado con Docker local y en CI |
 | Verificación de Meta (200 / 403); POST firmado 200 y sin firma 401; base de datos en el volumen; sin secretos en el log | ✅ probado con peticiones HTTP reales al contenedor |
 | Si falta algún secreto, el contenedor no arranca y dice cuál | ✅ probado |
 | `Caddyfile` | ✅ Caddy 2.11.9 lo da por válido |
-| `compose.yaml` completo, `chown` en un servidor Linux, certificado real y mensajes reales con Meta y Claude | 🤔 **sin probar**: faltan servidor, dominio y credenciales |
+| Pasos del §2.3 tal cual (`.env` desde `.env.example`, `datos/`, `chown`, `docker compose up`): queda *healthy* y un webhook firmado se guarda en el volumen | ✅ en CI en cada push (Linux limpio, sin Caddy) |
+| Certificado HTTPS real con Caddy y mensajes reales con Meta y Claude | 🤔 **sin probar**: faltan dominio y credenciales |
 
 ---
 
