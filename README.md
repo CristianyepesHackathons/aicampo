@@ -53,9 +53,10 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 | `avisos.py` | Ningún aviso sale sin el "Sí" del técnico, sobre ese mismo texto, en las últimas 48 h, y una sola vez |
 | `exportar.py` | Excel del libro de visitas (anexo V) y CSV de conteos para RIFEX |
 | `cli.py` | Línea de comandos de la fase A: `procesar`, `corregir`, `confirmar`, `semaforo`, `aviso`, `exportar` |
+| `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
 
 **Estado:**
-- T1–T8 terminadas: 107 tests.
+- T1–T9 terminadas: 118 tests. Falta el conjunto de 50 audios reales para medir A2.
 - **Sin probar todavía:** la llamada real a la API de Claude (no hay credenciales en este equipo) y la transcripción de audio.
 
 ## Reglas del proyecto

@@ -186,7 +186,7 @@ Niveles ordenados: VERDE < AMARILLO < NARANJA < ROJO. `SIN_DATOS` va aparte.
 | T9 | Conjunto de prueba con 50 audios + script `evaluar` | A2 medido |
 
 **Estado (3 dic 2026):**
-- T1–T8 terminadas: 107 tests en verde, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
-- Mutaciones a mano: 51 de 53 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
+- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales): 118 tests en verde, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
+- Mutaciones a mano: 57 de 59 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
 - **Sin probar:** la llamada real a la API de Claude (falta configurar credenciales) y la transcripción de audio (§10.1).
-- **Pendiente T9:** 50 audios reales + script `evaluar` para medir A2. Requiere contrato con la ATESVE antes de recibir datos reales.
+- **Pendiente:** recoger los 50 audios reales y pasarlos por `diario-evaluar` para medir A2. Requiere contrato con la ATESVE antes de recibir datos reales.
