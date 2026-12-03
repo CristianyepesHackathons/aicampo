@@ -126,7 +126,7 @@ El técnico ahorra tiempo y el agricultor se entera antes. **Ganan los dos.**
 | Quién | Paga por | Cuánto |
 |---|---|---|
 | 🧑‍🤝‍🧑 El grupo de agricultores (ATESVE) | El ayudante del técnico | 30–60 € al mes por técnico 🤔 |
-| 🏛️ Las ayudas, de forma indirecta | Si el grupo hace un **ensayo innovador** contra plagas, gana puntos y su ayuda sube un **50 %** ✅ | Hasta unos 14.400 € más al año por técnico 🧮 |
+| 🏛️ Las ayudas, de forma indirecta | Si el grupo hace un **ensayo innovador** contra plagas, gana puntos y su ayuda sube un **50 %** ✅ | Unos **6.500 € más al año** por agrupación: 8 agrupaciones ya cobraron ×1,5 en 2025 ✅ |
 | 👨‍🌾 El agricultor, más adelante | Su cuaderno digital por WhatsApp, que será obligatorio ✅ | 🤔 |
 
 **Ojo, para ser honestos:** la ayuda de la Junta **solo paga el sueldo del técnico**, no programas ✅. Por eso la vía de las ayudas es el ensayo innovador, no "que la subvención compre el programa".
@@ -137,8 +137,9 @@ El técnico ahorra tiempo y el agricultor se entera antes. **Ganan los dos.**
 
 - **Extremadura (el laboratorio):**
     - 1,55 millones de euros al año para pagar técnicos ✅;
-    - eso son unos **54 técnicos** 🧮;
-    - que cuidan de al menos **1.000–2.200 fincas pequeñas** 🧮.
+    - **119 grupos de técnicos (ATESVE)** la pidieron en 2026 ✅; **27 son de olivar** 🤔 (deducido por el nombre y el número de expediente);
+    - cada grupo tiene como mínimo entre 20 y 40 agricultores, así que son **al menos 2.380–4.760 fincas pequeñas** 🧮;
+    - la mayoría de los grupos (74 de 117) recibió **12.937 € en 2025** ✅: van justos de dinero, y nuestro precio sería un 3–6 % de eso 🧮.
 - **España (el siguiente paso):** otras comunidades tienen grupos parecidos, las ATRIA (Aragón, Madrid, Castilla y León…) ✅, y Andalucía tiene su propia red (RAIF) ✅.
 - **Europa:** la ley europea obliga a todos los agricultores a vigilar plagas antes de echar productos ✅. El mismo problema existe en todos los países.
 

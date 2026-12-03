@@ -18,7 +18,7 @@ Fecha: 3 dic 2026 · Etiquetas: **[DATO]** (fuente oficial leída), **[CÁLCULO]
 - **Cómo se paga con ayudas.** La ayuda **solo paga el salario del técnico [DATO]**: no se puede comprar software con ella. Hay dos palancas indirectas:
   - **+50 % de ayuda mensual y +10 puntos** si la agrupación hace un ensayo innovador de gestión integrada de plagas (Anexo IX). Podemos ser ese ensayo (ver §5);
   - ser proveedor tecnológico de las entidades que cobran las ayudas FEGA de asesoramiento digital.
-- **Tamaño honesto.** Extremadura sola es pequeña: ~54 técnicos a tope de ayuda [CÁLCULO]. Sirve de **laboratorio regulado** con dinero público asegurado. El negocio está en replicarlo en las ATRIA y agrupaciones equivalentes de otras comunidades, y en el cuaderno digital (CUE) de esos mismos agricultores.
+- **Tamaño honesto.** Extremadura sola es pequeña: **119 ATESVE** pidieron la ayuda en 2026 [DATO, DOE nº 60 de 27/03/2026; ver `lista-atesve.md`]. Mi estimación anterior de ~54 técnicos era errónea. Sirve de **laboratorio regulado** con dinero público asegurado. El negocio está en replicarlo en las ATRIA y agrupaciones equivalentes de otras comunidades, y en el cuaderno digital (CUE) de esos mismos agricultores.
 
 ## 2. Qué es RIFEX (verificado vs no)
 | Afirmación (del texto que nos pasaron) | Estado |
@@ -41,14 +41,14 @@ Fecha: 3 dic 2026 · Etiquetas: **[DATO]** (fuente oficial leída), **[CÁLCULO]
   - actividad del 1 de febrero al 15 de diciembre, justificación antes del 25 de diciembre;
   - régimen de concurrencia competitiva, con plazo de 20 días hábiles desde la publicación.
 - **Programa completo [DATO].** Ayuda de Estado SA.109847: 10.537.260 € para 2023–2029.
-- **Técnicos financiados [CÁLCULO].** 1.550.000 / (3.199,20 × 9) ≈ **54 técnicos-año a tope**. Pueden ser más si hay contratos parciales.
+- **Técnicos financiados [DATO, corregido].** En 2025 cobraron **117 ATESVE**, que suman exactamente 1.550.000 €. La mayoría recibió 12.937,07 € (≈ 1.437 €/mes): el dinero se **reparte**, muy por debajo del tope de 3.199,20 €/mes. Mi cálculo anterior (presupuesto / tope ≈ 54) era erróneo. Pueden ser más si hay contratos parciales.
 - **Mínimo por técnico [DATO, Anexo I de las bases].** Por grupo de cultivo, por ejemplo:
   - olivar: 1.500 ha y 40 titulares;
   - viñedo: 900 ha y 40 titulares;
   - cereal: 5.000 ha y 40 titulares;
   - dehesa: 10.000 ha y 40 titulares;
   - cerezo y hortícolas: 200 ha y 20 titulares.
-- **Alcance [CÁLCULO].** Entre ~1.000 y 2.200 explotaciones pyme como mínimo. Puntúa más quien supera esos mínimos, así que probablemente son más.
+- **Alcance [CÁLCULO].** 119 ATESVE × 20–40 titulares mínimos = **2.380–4.760 explotaciones pyme como mínimo**. Puntúa más quien supera esos mínimos, así que probablemente son más.
 - **Agricultores no socios [DATO].** También pueden recibir el asesoramiento si pagan ellos el servicio. Es una vía directa de cobro al agricultor.
 - **Restricción [DATO].** El técnico no puede compaginar el asesoramiento con otros servicios agrarios para la misma agrupación. Nuestro producto es una herramienta suya, no otro servicio.
 
@@ -74,7 +74,7 @@ Lo que **no hace** la IA: recetar. La recomendación la firma el técnico GIP (R
 1. **La ayuda ATESVE no paga software [DATO].** Su artículo 3.3 dice que es subvencionable *"exclusivamente"* el salario del técnico. Quien diga lo contrario se equivoca.
 2. **Palanca Anexo IX: ensayo innovador [DATO].**
    - Si la agrupación hace *"trabajos de investigación, ensayos, puesta a punto o implantación de nuevos modelos y técnicas para la gestión integrada de plagas"*, gana **+10 puntos**, +5 más si aumenta la fauna auxiliar o la biodiversidad, y la ayuda **mensual sube un 50 %**.
-   - Tope extra [CÁLCULO]: 3.199,20 × 0,5 × 9 = **14.396,40 € al año por técnico**. Solo sirve si el salario real supera el tope base [HIPÓTESIS: preguntarlo a una ATESVE].
+   - Valor real [DATO + CÁLCULO, corregido]: en 2025, **8 ATESVE cobraron ×1,5** (19.405,62 € frente a 12.937,07 €). Con el reparto actual, el extra es **≈ 6.468 €/año**, no los 14.396 € que calculé con el tope. Que la causa sea el Anexo IX es inferencia: el anuncio no lo dice.
    - Requisitos [DATO]:
      - responder a un problema de plaga real de Extremadura;
      - mejorar el medio ambiente;
@@ -90,7 +90,7 @@ Lo que **no hace** la IA: recetar. La recomendación la firma el técnico GIP (R
    - Segunda convocatoria: 4,7 M€, resuelta en junio de 2026; COAG-IR recibió 4,45 M€; se ejecuta hasta mayo de 2028.
    - Nosotros no podemos pedirla, pero sí ser el **proveedor tecnológico** de quien la cobra [HIPÓTESIS: hay que leer si se puede subcontratar].
 5. **Kit Digital para explotaciones en 2026:** no encontré convocatoria vigente [SIN COMPROBAR].
-6. **Precio orientativo [HIPÓTESIS].** 30–60 € al mes por técnico. Con los 54 técnicos de Extremadura serían ~19–39 k€ al año [CÁLCULO]. Es suficiente como piloto, insuficiente como empresa: la escala viene de §7.
+6. **Precio orientativo [HIPÓTESIS].** 30–60 € al mes por técnico. Con las 119 ATESVE de Extremadura serían ~43–86 k€ al año [CÁLCULO]. Equivale a un 3–6 % de los 12.937 € que recibió la mayoría de las ATESVE en 2025. Es suficiente como piloto, insuficiente como empresa: la escala viene de §7.
 
 ## 6. Puertas legales que ya existen (poco visibles)
 - **Registro de Entidades Habilitadas o Gestoras de CUE-Comerciales [DATO].** Plazo permanente, actualizado el 17/6/2026. Una empresa de servicios agrarios inscrita puede:
