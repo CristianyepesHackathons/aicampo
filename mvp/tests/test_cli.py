@@ -160,3 +160,43 @@ def test_temp_manual_tiene_prioridad(entorno, capsys, monkeypatch):
     monkeypatch.setenv("SIAR_TOKEN", "x")
     monkeypatch.setattr("diario.clima._http_get_json", lambda url: pytest.fail("no debe llamar a SiAR"))
     assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--temp", "10", "--hoy", "2026-10-07"]) == 0
+
+
+def _config_wa(tmp):
+    (tmp / "config.toml").write_text(CONFIG + '\n[whatsapp]\nplantilla_aviso = "aviso_plaga"\nidioma = "es"\n'
+                                     '[whatsapp.tecnicos]\n"ES.111" = "T1"\n', encoding="utf-8")
+
+
+def test_aviso_proponer_envia_al_tecnico_con_codigo(entorno, capsys, monkeypatch):
+    tmp, base = entorno
+    _config_wa(tmp)
+    enviados = []
+
+    class WA:
+        def enviar_texto(self, destino, texto):
+            enviados.append((destino, texto)); return "wamid.x"
+    monkeypatch.setattr("diario.cli._cliente_wa", lambda: WA())
+    main(base + ["aviso", "crear", "--socio", "S1", "--texto", "Juan, revisa la parcela 12.", "--ahora", "2026-10-07T12:00:00+00:00"])
+    h = capsys.readouterr().out.split("hash=")[1].split()[0]
+    assert main(base + ["aviso", "proponer", "--id", "1"]) == 0
+    [(destino, texto)] = enviados
+    assert destino == "ES.111" and f"SI 1-{h[:8]}" in texto and "parcela 12" in texto
+
+
+def test_aviso_proponer_sin_tecnico_configurado_falla(entorno, capsys, monkeypatch):
+    tmp, base = entorno  # config sin [whatsapp]
+    monkeypatch.setattr("diario.cli._cliente_wa", lambda: pytest.fail("no debe enviar"))
+    main(base + ["aviso", "crear", "--socio", "S1", "--texto", "x", "--ahora", "2026-10-07T12:00:00+00:00"])
+    assert main(base + ["aviso", "proponer", "--id", "1"]) == 2
+
+
+def test_servidor_sin_secretos_no_arranca(entorno, capsys, monkeypatch):
+    from diario.servidor import main as servidor_main
+    tmp, base = entorno
+    _config_wa(tmp)
+    for v in ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("WHATSAPP_TOKEN", "EAAJB-secreto")
+    assert servidor_main(["--db", str(tmp / "d.sqlite"), "--catalogo", base[5], "--config", str(tmp / "config.toml")]) == 2
+    err = capsys.readouterr().err
+    assert "WHATSAPP_APP_SECRET" in err and "EAAJB-secreto" not in err

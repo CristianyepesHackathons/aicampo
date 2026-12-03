@@ -15,6 +15,7 @@ build-backend = "setuptools.build_meta"
 [project.scripts]
 diario = "diario.cli:main"
 diario-evaluar = "diario.evaluar:main"
+diario-servidor = "diario.servidor:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

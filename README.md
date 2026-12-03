@@ -54,11 +54,37 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 | `exportar.py` | Excel del libro de visitas (anexo V) y CSV de conteos para RIFEX |
 | `cli.py` | Línea de comandos de la fase A: `procesar`, `corregir`, `confirmar`, `semaforo`, `aviso`, `exportar` |
 | `clima.py` | Temperatura media de los días completos anteriores desde la API de SiAR. Si hay menos de la mitad de los días con dato, da "sin datos". El token nunca se muestra |
+| `whatsapp.py` | WhatsApp Cloud API: verificación del webhook, firma HMAC, lectura de mensajes, envío de texto y plantillas, descarga de audios |
+| `servidor.py` | Fase B: `diario-servidor`, el webhook. El técnico escribe → ficha; `OK n` → confirma; `SI n-código` → envía el aviso al agricultor |
 | `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
 
 **Estado:**
-- T1–T9 terminadas, más el clima automático de SiAR: 130 tests. Falta el conjunto de 50 audios reales para medir A2.
-- **Sin probar todavía:** la llamada real a la API de Claude y a SiAR (no hay credenciales en este equipo) y la transcripción de audio.
+- T1–T9, el clima de SiAR y la fase B (WhatsApp) terminados: 181 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
+- **Sin probar todavía:** las llamadas reales a Claude, SiAR y Meta (no hay credenciales en este equipo) y la transcripción de audio. El servidor sí se ha probado como proceso real con peticiones HTTP: verificación, firma y log.
+
+### Fase B: WhatsApp automático (`diario-servidor`)
+1. **En Meta (App Dashboard):** crear la app de WhatsApp Business, verificar la empresa y obtener el token, el *phone number id* y el *app secret*. Inventar un *verify token*.
+2. **Plantilla de utilidad** para los avisos a agricultores. Meta solo permite texto libre dentro de las 24 h siguientes a que el usuario escriba; fuera de ese plazo hace falta una plantilla aprobada. Propuesta: nombre `aviso_plaga`, idioma `es`, cuerpo *"Aviso de tu técnico de sanidad vegetal: {{mensaje}}"*. **Sin comprobar** que Meta apruebe una plantilla cuyo cuerpo es casi todo variable.
+3. **Arrancar el servidor:**
+   ```bash
+   export WHATSAPP_TOKEN=… WHATSAPP_PHONE_NUMBER_ID=… WHATSAPP_APP_SECRET=… WHATSAPP_VERIFY_TOKEN=… ANTHROPIC_API_KEY=…
+   .venv/bin/diario-servidor --db datos_reales/atesve.sqlite --catalogo datos_reales/catalogo.csv --config datos_reales/config.toml
+   ```
+   Escucha en `127.0.0.1:8080`. Para que Meta llegue, hay que publicarlo con HTTPS (proxy inverso o túnel) y poner la URL `https://…/webhook` en *Callback URL*.
+4. **Flujo del técnico por WhatsApp:**
+   - escribe la visita → recibe "Ficha 3: … Responde OK 3";
+   - escribe `OK 3` → la ficha queda confirmada;
+   - el equipo lanza `diario … aviso crear` y después `aviso proponer --id 4` → el técnico recibe el texto con `SI 4-ab12cd34`;
+   - lo responde → el aviso sale al agricultor con la plantilla.
+   - El código de 8 caracteres identifica el texto exacto que leyó: si el texto cambia, la aprobación no vale.
+5. **Seguridad:**
+   - se rechazan las peticiones sin firma válida (401);
+   - se ignoran los remitentes que no son técnicos;
+   - los reintentos de Meta no duplican fichas ni vuelven a llamar a Claude;
+   - el log no guarda la query string, que lleva el verify token.
+6. **Pendiente:**
+   - los audios responden "envía el texto" hasta que se decida cómo transcribirlos;
+   - `wsgiref` sirve para el piloto, no para producción.
 
 ## Reglas del proyecto
 - **Nunca subir datos reales de agricultores** (NIF, teléfonos, audios). El `.gitignore` los bloquea.

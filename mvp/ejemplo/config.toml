@@ -19,3 +19,11 @@ max_capturas = 500
 # dias = 7
 # [clima.estaciones]
 # "Don Benito" = "CODIGO_SIAR"
+
+# Fase B: WhatsApp (opcional). Secretos SOLO por entorno: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID,
+# WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN (y ANTHROPIC_API_KEY para la extracción).
+# [whatsapp]
+# plantilla_aviso = "aviso_plaga"   # plantilla de utilidad aprobada por Meta, con parámetro {{mensaje}}
+# idioma = "es"
+# [whatsapp.tecnicos]
+# "ES.1234567890" = "T1"            # from_user_id (BSUID) o teléfono del técnico → id de técnico

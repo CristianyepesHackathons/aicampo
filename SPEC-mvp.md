@@ -169,7 +169,7 @@ Niveles ordenados: VERDE < AMARILLO < NARANJA < ROJO. `SIN_DATOS` va aparte.
 1. **Transcripción** (Whisper local, API externa…): coste y privacidad. Se decide midiendo en la fase A.
 2. **Modelo LLM y salida estructurada:** hay que verificarlo con la documentación de la API de Claude antes de escribir `extraccion.py`.
 3. **Formato real de importación de RIFEX:** hay que preguntarlo a Sanidad Vegetal. Hasta entonces, CSV propio.
-4. **Qué marca de tiempo da WhatsApp a un audio enviado sin cobertura:** sin comprobar.
+4. **Marca de tiempo de WhatsApp: RESUELTO [DATO].** La documentación de Meta (webhooks/reference/messages) dice que `timestamp` es el momento en que se dispara el webhook, **no** el de la grabación. Un audio grabado sin cobertura llega con la hora de llegada, así que el plazo real de 24 h para RIFEX puede ser menor que el calculado. Mitigación: el técnico dice la hora en el audio si la grabación es antigua (pendiente de añadir como campo).
 5. **Contrato de encargado del tratamiento con cada ATESVE** antes de recibir datos reales.
 
 ## 11. Tareas (en orden)
@@ -186,7 +186,25 @@ Niveles ordenados: VERDE < AMARILLO < NARANJA < ROJO. `SIN_DATOS` va aparte.
 | T9 | Conjunto de prueba con 50 audios + script `evaluar` | A2 medido |
 
 **Estado (3 dic 2026):**
-- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales): 130 tests en verde (incluido el clima automático de SiAR, `clima.py`), con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
-- Mutaciones a mano: 65 de 67 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
-- **Sin probar:** las llamadas reales a la API de Claude y a SiAR (faltan credenciales) y la transcripción de audio (§10.1).
+- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales), el clima de SiAR y la fase B (WhatsApp, §12): 181 tests en verde y en CI, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
+- Mutaciones a mano: 79 de 81 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
+- **Sin probar:** las llamadas reales a Claude, SiAR y Meta (faltan credenciales) y la transcripción de audio (§10.1).
 - **Pendiente:** recoger los 50 audios reales y pasarlos por `diario-evaluar` para medir A2. Requiere contrato con la ATESVE antes de recibir datos reales.
+
+## 12. Fase B: WhatsApp (implementada, sin desplegar)
+- **Fuente:** documentación oficial de Meta consultada el 3 dic 2026: create-webhook-endpoint, webhooks/reference/messages, business-phone-numbers/media y send-messages. Graph API v27.0.
+- **Reglas:**
+  - **firma HMAC-SHA256** del cuerpo crudo con el app secret; si no es válida, 401;
+  - **verify token** comparado en tiempo constante; si está vacío, se rechaza;
+  - **remitentes:** solo los técnicos de `[whatsapp.tecnicos]`, identificados por `from_user_id` o, si no viene, por `from`;
+  - **idempotencia:** Meta reintenta hasta 7 días. Mensaje y fichas se guardan en una sola transacción y, si el mensaje ya se vio, no se vuelve a llamar a Claude;
+  - **aprobación por WhatsApp:** `SI <n>-<8 primeros caracteres del hash>`. Si el hash no coincide, no se envía;
+  - **aviso al agricultor:** con plantilla, porque fuera de la ventana de 24 h Meta no permite texto libre. Si el envío falla, el aviso queda pendiente y se informa al técnico;
+  - **respuestas HTTP:** 200 si el error ya se ha comunicado al técnico; 500 solo si es inesperado, para que Meta reintente sin duplicar;
+  - **log sin query string:** el GET de verificación lleva el verify token en la URL.
+- **Pendiente:**
+  - transcripción de audio (§10.1);
+  - verificación de la empresa en Meta y aprobación de la plantilla;
+  - despliegue con HTTPS;
+  - pasar de `wsgiref` a un servidor de producción;
+  - un campo "hora de grabación" dicha por el técnico (§10.4).

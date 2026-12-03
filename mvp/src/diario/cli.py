@@ -25,6 +25,7 @@ from .clima import ErrorClima, temp_media_siar
 from .modelo import Nivel, normalizar
 from .semaforo import ConfigSemaforo, Zona, calcular_nivel, conteos_desde_fichas
 from .validacion import ConfigValidacion, validar_ficha
+from .whatsapp import ErrorWhatsApp
 
 
 class ErrorEntrada(Exception):
@@ -206,10 +207,29 @@ def cmd_aviso(args, alm):
     elif args.accion == "aprobar":
         aprobar(alm, args.id, tecnico_id=args.tecnico, hash_visto=args.hash, ahora=ahora)
         print(f"aviso {args.id} aprobado")
+    elif args.accion == "proponer":
+        _requerir(args, "config", "id")
+        with open(args.config, "rb") as f:
+            destinos = {t: u for u, t in tomllib.load(f).get("whatsapp", {}).get("tecnicos", {}).items()}
+        if args.tecnico not in destinos:
+            raise ErrorEntrada(f"el técnico {args.tecnico} no tiene WhatsApp en [whatsapp.tecnicos] del config")
+        b = alm.borrador(args.id)
+        if b["estado"] != "pendiente":
+            raise ErrorEntrada(f"el aviso {args.id} está {b['estado']}")
+        _cliente_wa().enviar_texto(destinos[args.tecnico],
+                                   f"Aviso {args.id} para el socio {b['socio_id']}:\n«{b['texto']}»\n"
+                                   f"Responde SI {args.id}-{b['hash'][:8]} para enviarlo.")
+        print(f"aviso {args.id} propuesto al técnico {args.tecnico} por WhatsApp")
     else:
         enviar(alm, args.id, emisor=_emisor_manual, ahora=ahora)
         print(f"aviso {args.id} marcado como enviado")
     return 0
+
+
+def _cliente_wa():
+    from .whatsapp import ClienteWhatsApp
+    return ClienteWhatsApp(token=os.environ.get("WHATSAPP_TOKEN", ""),
+                           phone_number_id=os.environ.get("WHATSAPP_PHONE_NUMBER_ID", ""))
 
 
 def construir_parser() -> argparse.ArgumentParser:
@@ -248,7 +268,7 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--rifex")
 
     s = sub.add_parser("aviso")
-    s.add_argument("accion", choices=["crear", "aprobar", "enviar"])
+    s.add_argument("accion", choices=["crear", "aprobar", "enviar", "proponer"])
     s.add_argument("--socio")
     s.add_argument("--texto")
     s.add_argument("--id", type=int)
@@ -267,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return COMANDOS[args.comando](args, alm)
     except (ErrorEntrada, ExtraccionFallida, AvisoBloqueado, ValueError, KeyError, PermissionError,
-            FileNotFoundError) as e:
+            FileNotFoundError, ErrorWhatsApp) as e:
         print(f"error ({args.comando}): {e}", file=sys.stderr)
         return 2
     finally:
