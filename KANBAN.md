@@ -4,7 +4,7 @@ Actualizado: 3 dic 2026. Para mover una tarjeta, se corta y se pega en otra colu
 Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ bloqueada (dice por qué).
 
 > ## ✅ v0.1.0 TERMINADA
-> El producto funciona de principio a fin. Está probado (209 tests en CI), se puede desplegar (Docker + Caddy, imagen probada) y se puede presentar (`diario-demo` + `panel.html`).
+> El producto funciona de principio a fin. Está probado (214 tests en CI), se puede desplegar (Docker + Caddy, imagen probada) y se puede presentar (`diario-demo` + `panel.html`).
 > Lo que queda **no es código nuevo del v0**: es pasar lo **simulado** a real (🎭), sacar a configuración lo **fijado a mano en el código** (🔧) y **validar con técnicos reales** (🗣️).
 
 ---
@@ -139,7 +139,7 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
   - borrador de la memoria anual.
 - [x] Clima automático de SiAR (código hecho; la conexión real está bloqueada, ver arriba).
 - [x] Fase B, webhook de WhatsApp (código hecho y probado como proceso real; falta Meta).
-- [x] **209 tests**, tests de mutación y CI de GitHub en verde en cada push.
+- [x] **214 tests**, tests de mutación y CI de GitHub en verde en cada push.
 - [x] **Despliegue preparado:** `mvp/Dockerfile` (base fijada por digest, usuario sin privilegios, healthcheck `/salud`) y `deploy/` (`compose.yaml`, `Caddyfile` con HTTPS automático, `.env.example`, `datos.ejemplo/`).
   - Imagen construida y probada con peticiones HTTP reales.
   - El Caddyfile es válido.

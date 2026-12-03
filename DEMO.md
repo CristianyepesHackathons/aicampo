@@ -7,7 +7,7 @@
 ```bash
 cd grupo4/mvp
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # solo la primera vez
-.venv/bin/pytest -q                                          # debe decir "209 passed"
+.venv/bin/pytest -q                                          # debe decir "214 passed"
 .venv/bin/diario-demo --salida demo_salida --pausa 2         # ensayo
 ```
 - **Terminal:** letra grande y fondo claro.

@@ -11,6 +11,12 @@ import anthropic
 
 MODELO_POR_DEFECTO = "claude-opus-5-5"
 
+
+def modelo_configurado() -> str:
+    """DIARIO_MODELO si tiene valor; vacío o ausente → el modelo por defecto (el .env.example lo trae vacío)."""
+    import os
+    return (os.environ.get("DIARIO_MODELO") or "").strip() or MODELO_POR_DEFECTO
+
 _CADENA = {"type": ["string", "null"]}
 _ENTERO = {"type": ["integer", "null"]}
 _CAMPOS = {

@@ -191,6 +191,8 @@ def test_aviso_proponer_sin_tecnico_configurado_falla(entorno, capsys, monkeypat
 
 
 def test_servidor_sin_secretos_no_arranca(entorno, capsys, monkeypatch):
+    # si la comprobación fallara, el servidor arrancaría y el test se colgaría: que falle en su lugar
+    monkeypatch.setattr("wsgiref.simple_server.make_server", lambda *a, **k: pytest.fail("el servidor arrancó"))
     from diario.servidor import main as servidor_main
     tmp, base = entorno
     _config_wa(tmp)
@@ -234,3 +236,17 @@ def test_panel_por_cli(entorno, capsys):
                         "--temp", "24", "--hoy", "2026-10-07"]) == 0
     html = (tmp / "p.html").read_text(encoding="utf-8")
     assert 'data-socio="S1" data-nivel="ROJO"' in html and 'data-socio="S2" data-nivel="NARANJA"' in html
+
+
+def test_servidor_sin_clave_de_claude_no_arranca(entorno, capsys, monkeypatch):
+    # si la comprobación fallara, el servidor arrancaría y el test se colgaría: que falle en su lugar
+    monkeypatch.setattr("wsgiref.simple_server.make_server", lambda *a, **k: pytest.fail("el servidor arrancó"))
+    # KILLS: el servidor arranca con ANTHROPIC_API_KEY vacía y falla después con cada mensaje del técnico
+    from diario.servidor import main as servidor_main
+    tmp, base = entorno
+    _config_wa(tmp)
+    for v, val in (("WHATSAPP_TOKEN", "t"), ("WHATSAPP_PHONE_NUMBER_ID", "1"), ("WHATSAPP_APP_SECRET", "s"),
+                   ("WHATSAPP_VERIFY_TOKEN", "v"), ("ANTHROPIC_API_KEY", "")):
+        monkeypatch.setenv(v, val)
+    assert servidor_main(["--db", str(tmp / "d.sqlite"), "--catalogo", base[5], "--config", str(tmp / "config.toml")]) == 2
+    assert "ANTHROPIC_API_KEY" in capsys.readouterr().err

@@ -20,7 +20,7 @@ from .almacen import Almacen
 from .avisos import AvisoBloqueado, aprobar, crear_borrador, enviar
 from .catalogo import cargar_catalogo
 from .exportar import exportar_libro_xlsx, exportar_rifex_csv
-from .extraccion import _CAMPOS, MODELO_POR_DEFECTO, ExtraccionFallida, extraer_fichas, fichas_desde_json
+from .extraccion import _CAMPOS, ExtraccionFallida, extraer_fichas, fichas_desde_json, modelo_configurado
 from .clima import ErrorClima, temp_media_siar
 from .modelo import Nivel, normalizar
 from .semaforo import ConfigSemaforo, Zona, calcular_nivel, conteos_desde_fichas
@@ -283,7 +283,7 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--texto")
     s.add_argument("--archivo-texto")
     s.add_argument("--salida-ia", help="JSON ya extraído (sin llamar a la API)")
-    s.add_argument("--modelo", default=os.environ.get("DIARIO_MODELO", MODELO_POR_DEFECTO))
+    s.add_argument("--modelo", default=modelo_configurado())
     s.add_argument("--ahora")
 
     s = sub.add_parser("corregir")

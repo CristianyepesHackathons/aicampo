@@ -171,7 +171,8 @@ def _linea_log(linea_peticion: str, codigo: str) -> str:
     return f"{partes[0]} {partes[1].split('?', 1)[0]} {codigo}"
 
 
-_SECRETOS = ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN")
+_SECRETOS = ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN",
+             "ANTHROPIC_API_KEY")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -187,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from .catalogo import cargar_catalogo
     from .cli import cargar_config
-    from .extraccion import MODELO_POR_DEFECTO, extraer_fichas
+    from .extraccion import extraer_fichas, modelo_configurado
     from .whatsapp import ClienteWhatsApp
 
     p = argparse.ArgumentParser(prog="diario-servidor", description="Webhook de WhatsApp (fase B)")
@@ -196,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", required=True)
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--puerto", type=int, default=8080)
-    p.add_argument("--modelo", default=os.environ.get("DIARIO_MODELO", MODELO_POR_DEFECTO))
+    p.add_argument("--modelo", default=modelo_configurado())
     args = p.parse_args(argv)
 
     faltan = [v for v in _SECRETOS if not os.environ.get(v)]

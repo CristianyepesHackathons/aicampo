@@ -100,3 +100,15 @@ def test_error_de_red_se_envuelve_con_contexto():
     err = anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com"))
     with pytest.raises(ExtraccionFallida, match="conexión"):
         extraer_fichas("x", cliente=Cliente(error=err), modelo="m", fecha_grabacion=FECHA)
+
+
+@pytest.mark.parametrize("valor,esperado", [(None, "claude-opus-5-5"), ("", "claude-opus-5-5"), ("  ", "claude-opus-5-5"),
+                                            ("claude-haiku-5-5", "claude-haiku-5-5")])
+def test_modelo_configurado(monkeypatch, valor, esperado):
+    # KILLS: DIARIO_MODELO= vacío (como viene en .env.example) → modelo "" → todas las extracciones fallan
+    from diario.extraccion import modelo_configurado
+    if valor is None:
+        monkeypatch.delenv("DIARIO_MODELO", raising=False)
+    else:
+        monkeypatch.setenv("DIARIO_MODELO", valor)
+    assert modelo_configurado() == esperado

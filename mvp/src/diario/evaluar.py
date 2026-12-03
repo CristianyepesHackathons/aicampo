@@ -79,8 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         salidas = {s["id"]: s["fichas"] for s in _leer_jsonl(args.salidas)}
     else:
         import anthropic
-        from .extraccion import MODELO_POR_DEFECTO, extraer_fichas
-        cliente, modelo = anthropic.Anthropic(), args.modelo or MODELO_POR_DEFECTO
+        from .extraccion import extraer_fichas, modelo_configurado
+        cliente, modelo = anthropic.Anthropic(), args.modelo or modelo_configurado()
         salidas = {c["id"]: extraer_fichas(c["transcripcion"], cliente=cliente, modelo=modelo,
                                            fecha_grabacion="1970-01-01T00:00:00+00:00") for c in casos}
     sin_salida = [c["id"] for c in casos if c["id"] not in salidas]

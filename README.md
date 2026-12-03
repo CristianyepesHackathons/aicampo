@@ -9,7 +9,7 @@ El técnico agrícola manda un mensaje o un audio por WhatsApp desde la parcela.
 |---|---|
 | **Cliente** | Técnicos de las agrupaciones de pymes agrícolas (ATESVE). En Extremadura hay 119; 27 son de olivar |
 | **Piloto** | Olivar · mosca del olivo · 2–3 técnicos |
-| **Estado v0** | ✅ Terminado y probado: 209 tests, CI en cada push e imagen Docker probada. Lo **simulado o pendiente** está en [`KANBAN.md`](KANBAN.md) |
+| **Estado v0** | ✅ Terminado y probado: 214 tests, CI en cada push e imagen Docker probada. Lo **simulado o pendiente** está en [`KANBAN.md`](KANBAN.md) |
 
 ---
 
@@ -19,7 +19,7 @@ Requiere Python ≥ 3.12.
 cd mvp
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest -q                                     # → "209 passed"
+.venv/bin/pytest -q                                     # → "214 passed"
 .venv/bin/diario-demo --salida demo_salida --pausa 2    # historia completa (WhatsApp, IA y clima SIMULADOS)
 open demo_salida/panel.html                             # panel con el semáforo de las fincas
 ```
@@ -50,16 +50,25 @@ Caddy obtiene el certificado HTTPS automáticamente.
 | Clave de la API de Claude | Consola de Anthropic | Convertir el mensaje del técnico en ficha |
 | (Opcional) Token de SiAR | Alta en REGEUS del MAPA | Clima real en el semáforo y en la memoria |
 
-### 2.2 Instalar
+### 2.2 Antes de empezar: lista de comprobación
+- [ ] Tienes **acceso al repo**, que es privado: pide que te añadan en GitHub.
+- [ ] El **DNS** del dominio apunta a la IP del servidor (`dig +short TU_DOMINIO`).
+- [ ] Los puertos **80 y 443** están libres y abiertos en el firewall.
+- [ ] Tienes los **5 secretos**: los 4 de WhatsApp y la clave de Claude. Sin cualquiera de ellos, el contenedor no arranca.
+- [ ] Está firmado el **contrato RGPD** con la ATESVE, antes de poner su catálogo real.
+
+### 2.3 Instalar
 ```bash
 git clone https://github.com/CristianyepesHackathons/aicampo.git && cd aicampo/deploy
-cp .env.example .env              # rellenar: DOMINIO y secretos (este archivo nunca se sube)
-cp -r datos.ejemplo datos         # rellenar datos/catalogo.csv y datos/config.toml
+cp .env.example .env              # rellenar DOMINIO y los secretos (este archivo nunca se sube)
+cp -r datos.ejemplo datos         # rellenar datos/catalogo.csv, datos/config.toml y datos/zonas.csv
+sudo chown -R 10001:10001 datos   # el contenedor corre como el usuario 10001: necesita escribir aquí la base de datos
 docker compose up -d --build
-curl https://TU_DOMINIO/salud     # → ok
+docker compose ps                 # "diario" debe salir healthy
+curl https://TU_DOMINIO/salud     # → ok (el primer arranque tarda en obtener el certificado HTTPS)
 ```
 
-### 2.3 Rellenar `datos/`
+### 2.4 Rellenar `datos/`
 - **`catalogo.csv`:** socios y parcelas de la ATESVE.
   - Columnas: `socio_id, nombre, nif, telefono, sexo, municipio, poligono, parcela, recinto, cultivo, variedad, superficie_ha, alias`.
   - En `alias` van los nombres coloquiales separados por `|`.
@@ -70,41 +79,54 @@ curl https://TU_DOMINIO/salud     # → ok
   - `[whatsapp]`: plantilla y técnicos.
   - `[whatsapp.tecnicos]`: relaciona el `from_user_id` (o el teléfono) de cada técnico con su id (`T1`…).
   - `[clima.estaciones]` (opcional): relaciona cada municipio con su código de estación SiAR.
-- **Zona de RIFEX:** se apunta a mano en un `zonas.csv` (`municipio,fecha,nivel`) hasta tener acuerdo con la Junta.
+- **`zonas.csv`:** el color de la zona de RIFEX, apuntado a mano (`municipio,fecha,nivel`; nivel = VERDE, AMARILLO, NARANJA o ROJO) hasta tener acuerdo con la Junta.
 
-### 2.4 Conectar con Meta
+### 2.5 Conectar con Meta
 En el App Dashboard → WhatsApp → Configuración:
 - **Callback URL:** `https://TU_DOMINIO/webhook`;
 - **Verify token:** el valor de `.env`;
 - suscribirse al campo `messages`.
 
-### 2.5 Operación diaria
+### 2.6 Operación diaria
 **El técnico, por WhatsApp:**
 - escribe la visita → recibe "Ficha 3… Responde OK 3";
 - responde `OK 3` → la ficha queda confirmada.
 
-**El equipo, desde el servidor:**
+**El equipo, desde el servidor** (en `deploy/`; cambiad `T1` por el técnico que toque):
 ```bash
-docker compose exec diario diario --db /datos/atesve.sqlite --tecnico T1 --catalogo /datos/catalogo.csv --config /datos/config.toml semaforo --zonas /datos/zonas.csv
-docker compose exec diario diario … aviso crear --socio S1 --texto "Juan, revisa la parcela 12 esta semana."
-docker compose exec diario diario … aviso proponer --id 1      # el técnico recibe "Responde SI 1-ab12cd34"
-docker compose exec diario diario … panel --salida /datos/panel.html --zonas /datos/zonas.csv
-docker compose exec diario diario … exportar --libro /datos/libro.xlsx --rifex /datos/rifex.csv
-docker compose exec diario diario … memoria --anio 2026 --salida /datos/memoria_2026.xlsx
+alias diario='docker compose exec diario diario --db /datos/atesve.sqlite --tecnico T1 --catalogo /datos/catalogo.csv --config /datos/config.toml'
+diario semaforo --zonas /datos/zonas.csv
+diario aviso crear --socio S1 --texto "Juan, revisa la parcela 12 esta semana."
+diario aviso proponer --id 1          # el técnico recibe "Responde SI 1-ab12cd34"
+diario panel --salida /datos/panel.html --zonas /datos/zonas.csv
+diario exportar --libro /datos/libro.xlsx --rifex /datos/rifex.csv
+diario memoria --anio 2026 --salida /datos/memoria_2026.xlsx
 ```
-(`…` = `--db /datos/atesve.sqlite --tecnico T1 --catalogo /datos/catalogo.csv --config /datos/config.toml`.)
+Los archivos generados aparecen en `deploy/datos/` del servidor.
 Cuando el técnico responde `SI 1-ab12cd34`, el aviso sale al agricultor con la plantilla aprobada.
 
 **Copia de seguridad:** `deploy/datos/atesve.sqlite`. Hay que copiarla fuera del servidor cada día; hoy no está automatizado (ver kanban).
 
-### 2.6 Qué está comprobado del despliegue
+### 2.7 Problemas frecuentes
+| Síntoma | Causa probable | Qué hacer |
+|---|---|---|
+| `docker compose ps`: `diario` se reinicia sin parar | Falta un secreto o el config está mal | `docker compose logs diario`: el error dice qué falta (sin mostrar valores) |
+| Meta no guarda la Callback URL | DNS, certificado aún sin emitir o verify token distinto | `curl https://TU_DOMINIO/salud`; revisar `WHATSAPP_VERIFY_TOKEN` en `.env` y en Meta |
+| El técnico escribe y no recibe nada | Su `from_user_id` o teléfono no está en `[whatsapp.tecnicos]` | Ver `docker compose logs diario` y añadirlo al `config.toml`; después `docker compose restart diario` |
+| Error 500 en cada mensaje | El contenedor no puede escribir en `datos/` | `sudo chown -R 10001:10001 datos` |
+| "No he podido procesar tu mensaje" | Clave de Claude inválida o sin saldo | Revisar `ANTHROPIC_API_KEY` en la consola de Anthropic |
+| Todas las fichas salen "parcela no identificada" | `catalogo.csv` vacío o con alias que no coinciden | Rellenar el catálogo y los alias de cada parcela |
+| El agricultor no recibe el aviso | Plantilla `aviso_plaga` no aprobada, o nombre distinto en el config | Revisar el estado de la plantilla en Meta; el técnico recibe "No se pudo enviar…" |
+| A un audio se le responde "envía el texto" | La transcripción aún no está conectada (ver KANBAN) | Que el técnico escriba el texto (o use el dictado del teclado) |
+
+### 2.8 Qué está comprobado del despliegue
 | Comprobación | Estado |
 |---|---|
 | La imagen se construye; usuario sin privilegios (uid 10001); `/salud` responde 200 y el healthcheck pasa a *healthy* | ✅ probado con Docker local |
 | Verificación de Meta (200 / 403); POST firmado 200 y sin firma 401; base de datos en el volumen; sin secretos en el log | ✅ probado con peticiones HTTP reales al contenedor |
 | Si falta algún secreto, el contenedor no arranca y dice cuál | ✅ probado |
 | `Caddyfile` | ✅ Caddy 2.11.9 lo da por válido |
-| `compose.yaml` completo, certificado real y mensajes reales con Meta y Claude | 🤔 **sin probar**: faltan servidor, dominio y credenciales |
+| `compose.yaml` completo, `chown` en un servidor Linux, certificado real y mensajes reales con Meta y Claude | 🤔 **sin probar**: faltan servidor, dominio y credenciales |
 
 ---
 
