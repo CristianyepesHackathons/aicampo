@@ -55,9 +55,13 @@ con_docker() {
   docker info >/dev/null 2>&1 || { echo "✖ Docker está instalado pero no arrancado. Abre Docker Desktop (o 'colima start') y repite."; exit 1; }
   echo "▶ Construyendo la imagen (la primera vez tarda ~1 min)…"
   docker build -q -t aicampo-diario mvp >/dev/null
-  # --user: los archivos de la demo quedan a tu nombre, no al del usuario del contenedor
-  docker run --rm --user "$(id -u):$(id -g)" -v "$SALIDA_ABS:/salida" aicampo-diario \
-    diario-demo --salida /salida --pausa "$PAUSA"
+  # Se ejecuta dentro del contenedor y los resultados se copian fuera con `docker cp`: no depende de qué
+  # carpetas comparta Docker con el anfitrión (Docker Desktop, Colima, Linux) ni de los permisos de usuario.
+  local cid
+  cid="$(docker create aicampo-diario diario-demo --salida /tmp/salida --pausa "$PAUSA")"
+  trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+  docker start -a "$cid"
+  docker cp "$cid:/tmp/salida/." "$SALIDA_ABS/"
 }
 
 if [ "${FORZAR_DOCKER:-0}" = "1" ]; then
