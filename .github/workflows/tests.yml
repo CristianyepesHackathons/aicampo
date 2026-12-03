@@ -7,6 +7,9 @@ permissions:
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
     defaults:
       run:
         working-directory: mvp
@@ -14,10 +17,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q
       - run: bash ejemplo/demo_juan.sh
+
+  demo:
+    # Lo que hará un compañero o el jurado: ./demo.sh en un clon limpio, por Python y por Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: demo.sh (Python)
+        run: ./demo.sh salida_py && test -s salida_py/panel.html && test -s salida_py/memoria_2026.xlsx
+      - name: demo.sh (Docker)
+        run: FORZAR_DOCKER=1 ./demo.sh salida_docker && test -s salida_docker/panel.html && test -z "$(docker ps -aq)"
 
   docker:
     runs-on: ubuntu-latest
@@ -35,3 +51,39 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST --data-binary '{}' http://127.0.0.1:18080/webhook)" = "401"
           docker rm -f ci
           ! docker run --rm aicampo-diario:ci
+
+  despliegue:
+    # Los pasos del README §2.3 tal cual (sin Caddy: no hay dominio en CI)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Preparar como dice el README
+        run: |
+          cp .env.example .env
+          sed -i 's/^DOMINIO=$/DOMINIO=ci.invalid/; s/^WHATSAPP_TOKEN=$/WHATSAPP_TOKEN=x/; s/^WHATSAPP_PHONE_NUMBER_ID=$/WHATSAPP_PHONE_NUMBER_ID=1/; s/^WHATSAPP_APP_SECRET=$/WHATSAPP_APP_SECRET=secreto-ci/; s/^WHATSAPP_VERIFY_TOKEN=$/WHATSAPP_VERIFY_TOKEN=vt-ci/; s/^ANTHROPIC_API_KEY=$/ANTHROPIC_API_KEY=x/' .env
+          cp -r datos.ejemplo datos
+          sudo chown -R 10001:10001 datos
+          docker compose config -q
+      - name: docker compose up (servicio diario) y queda healthy
+        run: |
+          docker compose up -d --build diario
+          for i in $(seq 1 40); do [ "$(docker inspect -f '{{.State.Health.Status}}' $(docker compose ps -q diario))" = healthy ] && break; sleep 2; done
+          test "$(docker inspect -f '{{.State.Health.Status}}' $(docker compose ps -q diario))" = healthy
+      - name: Un webhook firmado se guarda en el volumen (prueba el chown)
+        run: |
+          docker compose exec -T diario python - <<'PY'
+          import hashlib, hmac, json, urllib.request
+          body = json.dumps({"entry": [{"changes": [{"value": {"messages": [{"from": "34600", "from_user_id": "ES.X",
+                 "id": "wamid.ci", "timestamp": "1791370800", "type": "text", "text": {"body": "hola"}}]}}]}]}).encode()
+          firma = "sha256=" + hmac.new(b"secreto-ci", body, hashlib.sha256).hexdigest()
+          req = urllib.request.Request("http://127.0.0.1:8080/webhook", data=body, method="POST",
+                                       headers={"X-Hub-Signature-256": firma})
+          assert urllib.request.urlopen(req, timeout=10).status == 200
+          PY
+          sudo test -s datos/atesve.sqlite
+      - name: Logs (siempre)
+        if: always()
+        run: docker compose logs diario | tail -20
