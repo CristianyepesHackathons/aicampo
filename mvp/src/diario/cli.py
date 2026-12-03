@@ -21,7 +21,8 @@ from .avisos import AvisoBloqueado, aprobar, crear_borrador, enviar
 from .catalogo import cargar_catalogo
 from .exportar import exportar_libro_xlsx, exportar_rifex_csv
 from .extraccion import _CAMPOS, MODELO_POR_DEFECTO, ExtraccionFallida, extraer_fichas, fichas_desde_json
-from .modelo import Nivel
+from .clima import ErrorClima, temp_media_siar
+from .modelo import Nivel, normalizar
 from .semaforo import ConfigSemaforo, Zona, calcular_nivel, conteos_desde_fichas
 from .validacion import ConfigValidacion, validar_ficha
 
@@ -144,13 +145,39 @@ def cmd_semaforo(args, alm):
     zonas = cargar_zonas(args.zonas) if args.zonas else []
     hoy = date.fromisoformat(args.hoy) if args.hoy else date.today()
     conteos = conteos_desde_fichas(alm.fichas_confirmadas(args.tecnico))
+    temp_de = _temperaturas(args, hoy)
     for p in cargar_catalogo(args.catalogo):
-        r = calcular_nivel(p, zonas=zonas, conteos=conteos, temp_media=args.temp, config=cfg_sem, hoy=hoy)
+        r = calcular_nivel(p, zonas=zonas, conteos=conteos, temp_media=temp_de(p.municipio), config=cfg_sem, hoy=hoy)
         nivel = "SIN_DATOS" if r.sin_datos else r.nivel.name
         aviso = "  ⚠ AVISO" if r.requiere_aviso(cfg_sem) else ""
         print(f"{p.socio_id} {p.nombre} ({p.municipio} {p.poligono}-{p.parcela}-{p.recinto}): {nivel}{aviso}")
         print("    " + " | ".join(r.motivos))
     return 0
+
+
+def _temperaturas(args, hoy: date):
+    """--temp manda. Si no, SiAR por municipio según [clima.estaciones] del config (una llamada por municipio).
+    Si SiAR falla, se avisa por stderr y ese municipio queda sin clima (el semáforo lo dice)."""
+    if args.temp is not None:
+        return lambda municipio: args.temp
+    with open(args.config, "rb") as f:
+        clima = tomllib.load(f).get("clima", {})
+    estaciones = {normalizar(m): e for m, e in clima.get("estaciones", {}).items()}
+    cache: dict[str, float | None] = {}
+
+    def temp(municipio: str):
+        clave = normalizar(municipio)
+        if clave not in estaciones:
+            return None
+        if clave not in cache:
+            try:
+                cache[clave] = temp_media_siar(estaciones[clave], dias=int(clima.get("dias", 7)), hoy=hoy,
+                                               token=os.environ.get("SIAR_TOKEN", ""))
+            except ErrorClima as e:
+                print(f"aviso (semaforo): clima SiAR no disponible para {municipio}: {e}", file=sys.stderr)
+                cache[clave] = None
+        return cache[clave]
+    return temp
 
 
 def cmd_exportar(args, alm):

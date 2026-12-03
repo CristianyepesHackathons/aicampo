@@ -186,7 +186,7 @@ Niveles ordenados: VERDE < AMARILLO < NARANJA < ROJO. `SIN_DATOS` va aparte.
 | T9 | Conjunto de prueba con 50 audios + script `evaluar` | A2 medido |
 
 **Estado (3 dic 2026):**
-- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales): 118 tests en verde, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
-- Mutaciones a mano: 57 de 59 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
-- **Sin probar:** la llamada real a la API de Claude (falta configurar credenciales) y la transcripción de audio (§10.1).
+- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales): 130 tests en verde (incluido el clima automático de SiAR, `clima.py`), con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
+- Mutaciones a mano: 65 de 67 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
+- **Sin probar:** las llamadas reales a la API de Claude y a SiAR (faltan credenciales) y la transcripción de audio (§10.1).
 - **Pendiente:** recoger los 50 audios reales y pasarlos por `diario-evaluar` para medir A2. Requiere contrato con la ATESVE antes de recibir datos reales.

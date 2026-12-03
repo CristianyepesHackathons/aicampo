@@ -120,3 +120,43 @@ def test_conteos_desde_fichas_solo_confirmadas_con_capturas(catalogo_juan):
     c = conteos_desde_fichas(fichas)
     assert [(x.capturas, x.confirmada) for x in c] == [(8, True), (3, False)]
     assert c[0].parcela == catalogo_juan[0].clave and str(c[0].fecha) == "2026-10-07"
+
+
+def _config_con_clima(tmp):
+    (tmp / "config.toml").write_text(CONFIG + '\n[clima]\ndias = 3\n[clima.estaciones]\n"Don Benito" = "BA01"\n',
+                                     encoding="utf-8")
+
+
+def test_semaforo_toma_la_temperatura_de_siar(entorno, capsys, monkeypatch):
+    tmp, base = entorno
+    _config_con_clima(tmp)
+    procesar(base, tmp); main(base + ["confirmar", "--ficha", "1"])
+    monkeypatch.setenv("SIAR_TOKEN", "TOKEN-SECRETO-123")
+    llamadas = []
+    monkeypatch.setattr("diario.clima._http_get_json", lambda url: llamadas.append(url) or
+                        {"datos": [{"TempMedia": 24}, {"TempMedia": 24}, {"TempMedia": 24}]})
+    capsys.readouterr()
+    assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--hoy", "2026-10-07"]) == 0
+    out = capsys.readouterr().out
+    assert "S1" in out and "ROJO" in out and "clima favorable (24.0" in out
+    assert len(llamadas) == 1  # una llamada por municipio, no por parcela (límite de accesos de SiAR)
+
+
+def test_semaforo_si_siar_falla_sigue_sin_clima_y_avisa(entorno, capsys, monkeypatch):
+    tmp, base = entorno
+    _config_con_clima(tmp)
+    monkeypatch.setenv("SIAR_TOKEN", "TOKEN-SECRETO-123")
+    def falla(url):
+        raise OSError("caído")
+    monkeypatch.setattr("diario.clima._http_get_json", falla)
+    assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--hoy", "2026-10-07"]) == 0
+    cap = capsys.readouterr()
+    assert "clima: sin datos" in cap.out and "SiAR" in cap.err and "TOKEN-SECRETO-123" not in cap.err + cap.out
+
+
+def test_temp_manual_tiene_prioridad(entorno, capsys, monkeypatch):
+    tmp, base = entorno
+    _config_con_clima(tmp)
+    monkeypatch.setenv("SIAR_TOKEN", "x")
+    monkeypatch.setattr("diario.clima._http_get_json", lambda url: pytest.fail("no debe llamar a SiAR"))
+    assert main(base + ["semaforo", "--zonas", str(tmp / "zonas.csv"), "--temp", "10", "--hoy", "2026-10-07"]) == 0

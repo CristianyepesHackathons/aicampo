@@ -35,7 +35,7 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
        procesar --mensaje-id <id> --fecha-grabacion 2026-10-07T09:30:00+02:00 --texto "Parcela 12 de Juan, 8 moscas…"
    ```
 3. Si sale **NO confirmable**, corregir con `corregir --ficha N --campo texto_parcela --valor "la del pozo"` y después `confirmar --ficha N`.
-4. Ver el riesgo de cada finca: `semaforo --zonas zonas.csv --temp 24`. La zona se apunta a mano desde el visor de RIFEX.
+4. Ver el riesgo de cada finca: `semaforo --zonas zonas.csv`. La zona se apunta a mano desde el visor de RIFEX. La temperatura sale de **SiAR** si el config tiene `[clima.estaciones]` y está definido `SIAR_TOKEN`; si no, se indica a mano con `--temp 24`. Si SiAR falla, el semáforo avisa y muestra "clima: sin datos".
 5. Aviso al agricultor: `aviso crear` → el técnico lo lee → `aviso aprobar --hash …` → `aviso enviar`. En la fase A, el texto aprobado se copia a WhatsApp a mano.
 6. Exportar: `exportar --libro libro.xlsx --rifex rifex.csv`.
 
@@ -53,11 +53,12 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 | `avisos.py` | Ningún aviso sale sin el "Sí" del técnico, sobre ese mismo texto, en las últimas 48 h, y una sola vez |
 | `exportar.py` | Excel del libro de visitas (anexo V) y CSV de conteos para RIFEX |
 | `cli.py` | Línea de comandos de la fase A: `procesar`, `corregir`, `confirmar`, `semaforo`, `aviso`, `exportar` |
+| `clima.py` | Temperatura media de los días completos anteriores desde la API de SiAR. Si hay menos de la mitad de los días con dato, da "sin datos". El token nunca se muestra |
 | `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
 
 **Estado:**
-- T1–T9 terminadas: 118 tests. Falta el conjunto de 50 audios reales para medir A2.
-- **Sin probar todavía:** la llamada real a la API de Claude (no hay credenciales en este equipo) y la transcripción de audio.
+- T1–T9 terminadas, más el clima automático de SiAR: 130 tests. Falta el conjunto de 50 audios reales para medir A2.
+- **Sin probar todavía:** la llamada real a la API de Claude y a SiAR (no hay credenciales en este equipo) y la transcripción de audio.
 
 ## Reglas del proyecto
 - **Nunca subir datos reales de agricultores** (NIF, teléfonos, audios). El `.gitignore` los bloquea.

@@ -11,3 +11,11 @@ nivel_aviso = "NARANJA"
 
 [validacion]
 max_capturas = 500
+
+# Clima automático desde SiAR (opcional). Si se pasa --temp, manda --temp.
+# Requiere SIAR_TOKEN en el entorno (token personal del registro REGEUS del MAPA; nunca en este archivo).
+# Los códigos de estación se consultan en {SiAR}/API/V1/Info/ESTACIONES (campo "Codigo"). No están comprobados.
+# [clima]
+# dias = 7
+# [clima.estaciones]
+# "Don Benito" = "CODIGO_SIAR"
