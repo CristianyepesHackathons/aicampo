@@ -38,6 +38,7 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 4. Ver el riesgo de cada finca: `semaforo --zonas zonas.csv`. La zona se apunta a mano desde el visor de RIFEX. La temperatura sale de **SiAR** si el config tiene `[clima.estaciones]` y está definido `SIAR_TOKEN`; si no, se indica a mano con `--temp 24`. Si SiAR falla, el semáforo avisa y muestra "clima: sin datos".
 5. Aviso al agricultor: `aviso crear` → el técnico lo lee → `aviso aprobar --hash …` → `aviso enviar`. En la fase A, el texto aprobado se copia a WhatsApp a mano.
 6. Exportar: `exportar --libro libro.xlsx --rifex rifex.csv`.
+7. **Borrador de la memoria anual** (anexo VII): `memoria --anio 2026 --salida memoria_2026.xlsx`. Incluye el resumen (socios por sexo y superficie), el clima mensual de SiAR, los conteos semanales con una gráfica por plaga y el libro de visitas del año. La hoja Resumen lista lo que tiene que redactar el técnico.
 
 **Modelo:**
 - Por defecto, `claude-opus-5-5`, con respaldo automático del servidor si el modelo rechaza la petición.
@@ -56,10 +57,11 @@ bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintét
 | `clima.py` | Temperatura media de los días completos anteriores desde la API de SiAR. Si hay menos de la mitad de los días con dato, da "sin datos". El token nunca se muestra |
 | `whatsapp.py` | WhatsApp Cloud API: verificación del webhook, firma HMAC, lectura de mensajes, envío de texto y plantillas, descarga de audios |
 | `servidor.py` | Fase B: `diario-servidor`, el webhook. El técnico escribe → ficha; `OK n` → confirma; `SI n-código` → envía el aviso al agricultor |
+| `memoria.py` | Borrador de la memoria anual (anexo VII) en `.xlsx`. Las hojas sin datos lo dicen; nunca salen vacías |
 | `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
 
 **Estado:**
-- T1–T9, el clima de SiAR y la fase B (WhatsApp) terminados: 181 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
+- T1–T10 (incluido el borrador de memoria anual), el clima de SiAR y la fase B (WhatsApp) terminados: 196 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
 - **Sin probar todavía:** las llamadas reales a Claude, SiAR y Meta (no hay credenciales en este equipo) y la transcripción de audio. El servidor sí se ha probado como proceso real con peticiones HTTP: verificación, firma y log.
 
 ### Fase B: WhatsApp automático (`diario-servidor`)

@@ -54,3 +54,56 @@ def temp_media_siar(estacion: str, *, dias: int, hoy: date, token: str,
     if len(temps) * 2 < dias:
         return None
     return sum(temps) / len(temps)
+
+
+def clima_mensual_siar(estacion: str, anio: int, *, hoy: date, token: str,
+                       http_get: Callable[[str], dict] | None = None) -> dict[int, dict]:
+    """Clima mensual del año para la memoria (anexo VII, apartado 3), desde datos DIARIOS de SiAR.
+
+    Rango: 1 de enero → min(31 dic, ayer). Por mes: temp_media (None si menos de la mitad de los días
+    transcurridos tienen dato), precip (suma de los días con dato; None si ninguno) y dias (días con temperatura).
+    Los meses sin ningún dato no aparecen.
+    """
+    inicio, fin = date(anio, 1, 1), min(date(anio, 12, 31), hoy - timedelta(days=1))
+    if fin < inicio:
+        raise ValueError(f"clima: el año {anio} aún no tiene días completos (hoy {hoy})")
+    if not token:
+        raise ErrorClima("falta el token de SiAR: define la variable de entorno SIAR_TOKEN")
+    http_get = http_get or _http_get_json
+    consulta = urllib.parse.urlencode({"token": token, "Id": estacion, "FechaInicial": inicio.isoformat(),
+                                       "FechaFinal": fin.isoformat()})
+    try:
+        datos = http_get(f"{BASE_URL}/API/V1/Datos/Diarios/ESTACION?{consulta}")
+    except Exception as e:  # noqa: BLE001
+        raise ErrorClima(f"SiAR no respondió para la estación {estacion} ({anio}): {str(e).replace(token, '***')}") from None
+    if not isinstance(datos, dict) or not isinstance(datos.get("datos"), list):
+        raise ErrorClima(f"SiAR devolvió una forma inesperada para {estacion} (sin 'datos')")
+
+    def numero(v):
+        return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+    por_mes: dict[int, dict] = {}
+    for d in datos["datos"]:
+        try:
+            f = date.fromisoformat(str(d.get("Fecha", ""))[:10])
+        except ValueError:
+            continue
+        if f.year != anio or not inicio <= f <= fin:
+            continue
+        m = por_mes.setdefault(f.month, {"temps": [], "precs": []})
+        if (t := numero(d.get("TempMedia"))) is not None:
+            m["temps"].append(t)
+        if (p := numero(d.get("Precipitacion"))) is not None:
+            m["precs"].append(p)
+
+    salida = {}
+    for mes, m in sorted(por_mes.items()):
+        primero = date(anio, mes, 1)
+        siguiente = date(anio + (mes == 12), mes % 12 + 1, 1)
+        transcurridos = (min(siguiente - timedelta(days=1), fin) - primero).days + 1
+        temps, precs = m["temps"], m["precs"]
+        if not temps and not precs:
+            continue
+        salida[mes] = {"temp_media": round(sum(temps) / len(temps), 2) if temps and len(temps) * 2 >= transcurridos else None,
+                       "precip": round(sum(precs), 2) if precs else None, "dias": len(temps)}
+    return salida

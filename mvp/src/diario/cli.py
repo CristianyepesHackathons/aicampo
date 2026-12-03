@@ -181,6 +181,30 @@ def _temperaturas(args, hoy: date):
     return temp
 
 
+def cmd_memoria(args, alm):
+    """Borrador de la memoria anual (anexo VII). Clima de SiAR: --estacion, o la primera de [clima.estaciones]."""
+    _requerir(args, "catalogo", "config")
+    from .clima import clima_mensual_siar
+    from .memoria import generar_memoria_xlsx
+    with open(args.config, "rb") as f:
+        estaciones = list(tomllib.load(f).get("clima", {}).get("estaciones", {}).values())
+    estacion = args.estacion or (estaciones[0] if estaciones else None)
+    hoy = date.fromisoformat(args.hoy) if args.hoy else date.today()
+    clima, motivo = None, None
+    if estacion is None:
+        motivo = "no hay estación SiAR configurada ([clima.estaciones] o --estacion)"
+    else:
+        try:
+            clima = clima_mensual_siar(estacion, args.anio, hoy=hoy, token=os.environ.get("SIAR_TOKEN", ""))
+        except (ErrorClima, ValueError) as e:
+            motivo = str(e)
+            print(f"aviso (memoria): clima no disponible: {e}", file=sys.stderr)
+    ruta = generar_memoria_xlsx(alm, args.tecnico, cargar_catalogo(args.catalogo), args.anio, args.salida,
+                                clima=clima, motivo_sin_clima=motivo)
+    print(f"memoria (BORRADOR): {ruta}")
+    return 0
+
+
 def cmd_exportar(args, alm):
     if args.libro:
         print(f"libro: {exportar_libro_xlsx(alm, args.tecnico, args.libro)}")
@@ -263,6 +287,12 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--temp", type=float, help="temperatura media de los últimos días (°C)")
     s.add_argument("--hoy")
 
+    s = sub.add_parser("memoria")
+    s.add_argument("--anio", type=int, required=True)
+    s.add_argument("--salida", required=True)
+    s.add_argument("--estacion")
+    s.add_argument("--hoy")
+
     s = sub.add_parser("exportar")
     s.add_argument("--libro")
     s.add_argument("--rifex")
@@ -278,7 +308,7 @@ def construir_parser() -> argparse.ArgumentParser:
 
 
 COMANDOS = {"procesar": cmd_procesar, "corregir": cmd_corregir, "confirmar": cmd_confirmar,
-            "semaforo": cmd_semaforo, "exportar": cmd_exportar, "aviso": cmd_aviso}
+            "semaforo": cmd_semaforo, "exportar": cmd_exportar, "memoria": cmd_memoria, "aviso": cmd_aviso}
 
 
 def main(argv: list[str] | None = None) -> int:

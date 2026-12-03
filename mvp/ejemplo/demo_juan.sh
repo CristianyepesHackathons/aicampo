@@ -19,5 +19,7 @@ HASH=$(echo "$SALIDA" | sed -n 's/.*hash=\([0-9a-f]*\).*/\1/p')
 "${D[@]}" aviso enviar --id 1 --ahora 2026-10-07T12:01:00+02:00 || echo "   (bloqueado sin aprobación, como debe)"
 "${D[@]}" aviso aprobar --id 1 --hash "$HASH" --ahora 2026-10-07T12:01:00+02:00
 "${D[@]}" aviso enviar --id 1 --ahora 2026-10-07T12:02:00+02:00
+echo "== Borrador de la memoria anual (anexo VII) =="
+"${D[@]}" memoria --anio 2026 --salida "$OUT/memoria_2026.xlsx" --hoy 2026-12-01
 echo "== Exportar libro de visitas y CSV para RIFEX =="
 "${D[@]}" exportar --libro "$OUT/libro_visitas.xlsx" --rifex "$OUT/rifex.csv"

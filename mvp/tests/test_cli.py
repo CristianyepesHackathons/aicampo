@@ -200,3 +200,28 @@ def test_servidor_sin_secretos_no_arranca(entorno, capsys, monkeypatch):
     assert servidor_main(["--db", str(tmp / "d.sqlite"), "--catalogo", base[5], "--config", str(tmp / "config.toml")]) == 2
     err = capsys.readouterr().err
     assert "WHATSAPP_APP_SECRET" in err and "EAAJB-secreto" not in err
+
+
+def test_memoria_por_cli_sin_token_explica_el_motivo(entorno, capsys, monkeypatch):
+    from openpyxl import load_workbook
+    tmp, base = entorno
+    _config_con_clima(tmp)
+    monkeypatch.delenv("SIAR_TOKEN", raising=False)
+    procesar(base, tmp); main(base + ["confirmar", "--ficha", "1"])
+    assert main(base + ["memoria", "--anio", "2026", "--salida", str(tmp / "m.xlsx"), "--hoy", "2026-12-01"]) == 0
+    wb = load_workbook(tmp / "m.xlsx")
+    assert "SIAR_TOKEN" in str(list(wb["3 Clima"].iter_rows(values_only=True)))
+    assert len(list(wb["7 Libro de visitas"].iter_rows())) == 2
+
+
+def test_memoria_por_cli_con_siar(entorno, capsys, monkeypatch):
+    from openpyxl import load_workbook
+    tmp, base = entorno
+    _config_con_clima(tmp)
+    monkeypatch.setenv("SIAR_TOKEN", "tk")
+    urls = []
+    monkeypatch.setattr("diario.clima._http_get_json", lambda u: urls.append(u) or
+                        {"datos": [{"Fecha": "2026-01-01", "TempMedia": 9.0, "Precipitacion": 1.0}]})
+    assert main(base + ["memoria", "--anio", "2026", "--salida", str(tmp / "m.xlsx"), "--hoy", "2026-01-02"]) == 0
+    assert "Id=BA01" in urls[0]
+    assert list(load_workbook(tmp / "m.xlsx")["3 Clima"].iter_rows(values_only=True))[1] == (1, 9.0, 1.0, 1)

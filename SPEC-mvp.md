@@ -184,10 +184,11 @@ Niveles ordenados: VERDE < AMARILLO < NARANJA < ROJO. `SIN_DATOS` va aparte.
 | T7 | Test de extremo a extremo con la historia de Juan | A8 en verde |
 | T8 | `extraccion` (tras revisar la documentación de la API) + CLI de la fase A | 10 audios de prueba procesados |
 | T9 | Conjunto de prueba con 50 audios + script `evaluar` | A2 medido |
+| T10 | Borrador de la memoria anual (anexo VII) en `.xlsx`: resumen, clima mensual de SiAR (apartado 3), conteos semanales con gráfica (4.4 y 9.2), libro de visitas del año (7) y lista de apartados que completa el técnico | Test que abre el `.xlsx` real. Sin datos, cada hoja lo dice; nunca sale vacía |
 
 **Estado (3 dic 2026):**
-- T1–T9 terminadas (la herramienta de T9 lista; faltan los 50 audios reales), el clima de SiAR y la fase B (WhatsApp, §12): 181 tests en verde y en CI, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
-- Mutaciones a mano: 79 de 81 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
+- T1–T10 terminadas (la herramienta de T9 lista; faltan los 50 audios reales), el clima de SiAR y la fase B (WhatsApp, §12): 196 tests en verde y en CI, con la demo de Juan ejecutada (`mvp/ejemplo/demo_juan.sh`).
+- Mutaciones a mano: 90 de 92 detectadas. Las 2 que sobreviven son equivalentes: hay otra comprobación que ya bloquea lo mismo.
 - **Sin probar:** las llamadas reales a Claude, SiAR y Meta (faltan credenciales) y la transcripción de audio (§10.1).
 - **Pendiente:** recoger los 50 audios reales y pasarlos por `diario-evaluar` para medir A2. Requiere contrato con la ATESVE antes de recibir datos reales.
 
