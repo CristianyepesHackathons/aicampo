@@ -3,6 +3,10 @@
 Actualizado: 3 dic 2026. Para mover una tarjeta, se corta y se pega en otra columna, con fecha y responsable.
 Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ bloqueada (dice por qué).
 
+> ## ✅ v0.1.0 TERMINADA
+> El producto funciona de principio a fin. Está probado (209 tests en CI), se puede desplegar (Docker + Caddy, imagen probada) y se puede presentar (`diario-demo` + `panel.html`).
+> Lo que queda **no es código nuevo del v0**: es pasar lo **simulado** a real (🎭), sacar a configuración lo **fijado a mano en el código** (🔧) y **validar con técnicos reales** (🗣️).
+
 ---
 
 ## 🔥 Esta semana (equipo)
@@ -70,6 +74,33 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
    - copias de seguridad;
    - multi-tenant (un espacio por ATESVE).
 
+## 🔧 Fijado a mano en el código (hardcodeado): sacarlo a configuración o decidirlo
+| Qué está fijo | Dónde | Riesgo si no se toca | Propuesta |
+|---|---|---|---|
+| Versión de Graph API `v27.0` | `whatsapp.py:22` | Meta retira versiones antiguas y el envío deja de funcionar | Variable `WHATSAPP_API_VERSION` y revisión cada trimestre |
+| Modelo `claude-opus-5-5`, `effort: medium`, `max_tokens 16000` | `extraccion.py:12, 61, 64` | Coste y calidad no medidos | Ya se puede cambiar con `DIARIO_MODELO`. Medir con `diario-evaluar` (Opus frente a Haiku y effort) y decidir |
+| Prompt `SISTEMA` en español y para olivar de Extremadura | `extraccion.py:33` | Con otros cultivos o regiones extrae peor | Prompt por cultivo o región en `config.toml`, con su conjunto de evaluación |
+| Campos de la ficha (`_CAMPOS`) | `extraccion.py:16` | Otras comunidades piden otros campos | Esquema por formato oficial (ATRIA, RAIF…) |
+| Comandos `OK n` / `SI n-código` y respuestas en español | `servidor.py:27-28, 131` | Rígido para el técnico; un solo idioma | Más formas de decirlo y botones interactivos de WhatsApp |
+| Parámetro de plantilla `mensaje` y nombre `aviso_plaga` | `servidor.py:100`, `config [whatsapp]` | Si Meta aprueba otra plantilla, hay que tocar código | Nombre de parámetro configurable |
+| Validez de la aprobación: 48 h | `avisos.py:12` | Puede no encajar con el ritmo del técnico | Pasarlo a `config.toml` |
+| Texto del aviso "preparado con IA…" | `avisos.py:11` | Debe revisarlo un abogado (ley europea de IA, art. 50) | Validarlo y hacerlo configurable |
+| Una plaga por semáforo y por cultivo | `semaforo.py` | Olivar tiene más plagas (prays, repilo…) | Umbrales por plaga en `config.toml` y un nivel por plaga |
+| Regla "mitad de los días con dato" para el clima; 7 días por defecto | `clima.py:54, 107`, `cli.py:175` | Criterio nuestro, no agronómico | Que lo valide un técnico y pasarlo a config |
+| URL de SiAR y tiempos de espera (20 s / 30 s) | `clima.py:17-18`, `whatsapp.py:23` | Si cambia la URL, falla | Config + reintentos con espera creciente |
+| Servidor `wsgiref` (un hilo) | `servidor.py:182` | No soporta carga ni llamadas lentas a Claude en paralelo | Servidor WSGI de producción y cola para procesar audios |
+| SQLite en un archivo | `almacen.py:37` | Una sola máquina; copias de seguridad manuales | Copia diaria automatizada → Postgres cuando haya varias ATESVE |
+| Transcripción desactivada | `servidor.py:224` | Los audios responden "envía el texto" | Adaptador del proveedor elegido |
+| Catálogo y umbrales de la demo | `simulacion.py` (`CATALOGO`, `CFG`) | Solo valen para la demo | Nada: la demo es así a propósito |
+
+## 🚀 Despliegue: pendiente para producción real
+- [ ] 👤 **Servidor y dominio** (VPS en la UE) y `docker compose up -d --build` siguiendo el README §2.
+- [ ] 🤖 **Probar `compose.yaml` completo con certificado real.** La imagen y el Caddyfile están probados; el compose entero no (no hay servidor con dominio).
+- [ ] 🤖 **Copia de seguridad diaria** de `datos/atesve.sqlite`, cifrada y fuera del servidor.
+- [ ] 🤖 **Monitorización:** alerta si `/salud` falla, desde un servicio externo (no desde el mismo servidor).
+- [ ] 🤖 **Borrado de datos según el RGPD:** plazo de conservación y borrado de fichas y audios.
+- [ ] 🤖 **Panel con acceso:** hoy `panel.html` se genera como archivo; servirlo con usuario y contraseña.
+
 ## ⛔ Código pendiente (Claude, bloqueado)
 - [ ] 🤖 ⛔ (falta API key) **Probar la extracción real con 10 frases de técnico.**
   - **Hecha cuando:** las 10 salen bien o con "falta", sin datos inventados, y conocemos el coste por ficha.
@@ -81,7 +112,7 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
   - **Hecha cuando:** el técnico corrige como mucho el 10 % de los campos y hay 0 datos inventados.
 
 ## 🧊 Después del piloto
-- [ ] 🤖 **Servidor de producción:** sustituir `wsgiref`, monitorización y copias de seguridad de SQLite.
+- [ ] 🤖 **Servidor de producción:** sustituir `wsgiref` (ver 🔧 y 🚀).
 - [ ] 🤖👤 **Campo "hora de grabación"** dicho por el técnico. WhatsApp solo da la hora de llegada (SPEC §10.4). Antes hay que decidir el diseño, porque hoy las fechas no las pone la IA.
 - [ ] 👤 **Revisar la licencia de SIGPAC** antes de automatizar descargas.
 - [ ] 👤 **Rellenar el plan para inversores** (`plan-negocio-inversor.md`): nombre, equipo y cuánto pedimos.
@@ -108,6 +139,10 @@ Etiquetas: 🔴 bloquea a otras · 👤 equipo · 🤖 Claude/código · ⛔ blo
   - borrador de la memoria anual.
 - [x] Clima automático de SiAR (código hecho; la conexión real está bloqueada, ver arriba).
 - [x] Fase B, webhook de WhatsApp (código hecho y probado como proceso real; falta Meta).
-- [x] **199 tests**, tests de mutación y CI de GitHub en verde en cada push.
+- [x] **209 tests**, tests de mutación y CI de GitHub en verde en cada push.
+- [x] **Despliegue preparado:** `mvp/Dockerfile` (base fijada por digest, usuario sin privilegios, healthcheck `/salud`) y `deploy/` (`compose.yaml`, `Caddyfile` con HTTPS automático, `.env.example`, `datos.ejemplo/`).
+  - Imagen construida y probada con peticiones HTTP reales.
+  - El Caddyfile es válido.
+- [x] **README de despliegue** paso a paso.
 - [x] Repo privado `CristianyepesHackathons/aicampo`.
 - [x] **Modo simulación para la presentación** (`diario-demo`): la historia de Juan completa por WhatsApp simulado, con el núcleo real y todo lo simulado marcado. Guion en `DEMO.md`.

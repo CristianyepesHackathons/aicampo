@@ -115,7 +115,7 @@ El técnico ahorra tiempo y el agricultor se entera antes. **Ganan los dos.**
 | 6 | Escribe el aviso al agricultor, que **solo sale si el técnico dice "Sí"** | ✅ Construido y probado |
 
 **Cómo lo sabemos:**
-- **199 pruebas automáticas** que se repiten solas cada vez que cambiamos algo ✅;
+- **209 pruebas automáticas** que se repiten solas cada vez que cambiamos algo ✅;
 - la **historia de Juan** (sección 5) funciona de principio a fin en una demo ✅;
 - hemos metido **errores a propósito** en el programa y las pruebas los han cazado ✅.
 

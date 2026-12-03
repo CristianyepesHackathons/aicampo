@@ -7,11 +7,11 @@
 ```bash
 cd grupo4/mvp
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # solo la primera vez
-.venv/bin/pytest -q                                          # debe decir "199 passed"
+.venv/bin/pytest -q                                          # debe decir "209 passed"
 .venv/bin/diario-demo --salida demo_salida --pausa 2         # ensayo
 ```
 - **Terminal:** letra grande y fondo claro.
-- **Plan B:** ten abiertos `demo_salida/libro_visitas.xlsx` y `demo_salida/memoria_2026.xlsx` por si algo falla en directo.
+- **Plan B:** ten abiertos `demo_salida/panel.html`, `demo_salida/libro_visitas.xlsx` y `demo_salida/memoria_2026.xlsx` por si algo falla en directo.
 
 ## Durante la demo
 Ejecuta `.venv/bin/diario-demo --salida demo_salida --pausa 2` y ve narrando cada bloque:
@@ -27,6 +27,7 @@ Ejecuta `.venv/bin/diario-demo --salida demo_salida --pausa 2` y ve narrando cad
 | **SI 1-xxxx → aviso a Juan** | "La IA prepara el aviso, pero **no sale sin el Sí de la técnica**. El código garantiza que aprueba exactamente ese texto." |
 | **Segundo SI → no reenvía** | "Si responde dos veces, Juan no recibe dos avisos." |
 | **Excel y memoria** | "Y el papeleo de todo el año (libro de visitas, datos para RIFEX y borrador de la memoria con gráficas) sale solo." Abre `memoria_2026.xlsx`. |
+| **Panel** (`demo_salida/panel.html`) | Ábrelo en el navegador: **la mejor toma del vídeo**. "Así ve la técnica todas sus fincas: Juan en rojo y ya avisado, María en naranja sin aviso preparado y Pedro sin datos, que no es lo mismo que «todo bien»." |
 | **Qué es real y qué es simulado** | Leerlo tal cual. **Ser honestos aquí da credibilidad.** |
 
 ## Frases clave

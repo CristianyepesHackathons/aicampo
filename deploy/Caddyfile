@@ -1,0 +1,5 @@
+# HTTPS automático para el dominio de DOMINIO (.env). Sin directiva `log`: Caddy no escribe log de accesos,
+# así que el verify_token de Meta (va en la query del GET de verificación) no queda registrado.
+{$DOMINIO} {
+	reverse_proxy diario:8080
+}

@@ -131,6 +131,8 @@ def crear_app(*, db: str, catalogo, cfg_val: ConfigValidacion, tecnicos: dict[st
             responder(m, "Solo entiendo texto o audios de voz.")
 
     def app(environ, start_response):
+        if environ.get("PATH_INFO") == "/salud" and environ.get("REQUEST_METHOD") == "GET":
+            return _resp(start_response, 200, "ok")  # healthcheck: sin firma ni base de datos
         if environ.get("PATH_INFO") != "/webhook":
             return _resp(start_response, 404)
         metodo = environ.get("REQUEST_METHOD")

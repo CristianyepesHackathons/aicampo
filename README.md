@@ -1,98 +1,159 @@
-# 🌱 Ayudante IA para el técnico del campo
+# 🌱 aicampo · Ayudante IA para el técnico del campo · v0.1.0
 
-El técnico agrícola habla al móvil en la parcela. La IA le rellena el papeleo obligatorio (libro de visitas, datos para RIFEX), calcula un **semáforo de riesgo por finca** y prepara un aviso por WhatsApp para el agricultor, que **solo se envía si el técnico lo aprueba**.
+El técnico agrícola manda un mensaje o un audio por WhatsApp desde la parcela. Con eso:
+- **la IA rellena el papeleo obligatorio**: libro de visitas, datos para RIFEX y borrador de la memoria anual;
+- **se calcula un semáforo de riesgo por finca**;
+- **se prepara un aviso para el agricultor** que **solo sale si el técnico responde "Sí"**.
 
-- **Cliente:** técnicos de las agrupaciones de pymes agrícolas (ATESVE en Extremadura), que se pagan con ayudas públicas.
-- **Piloto:** olivar, mosca del olivo, 3 técnicos.
-
-## Documentos
-| Archivo | Qué es |
+| | |
 |---|---|
-| `idea-simple-inversores.md` | La idea explicada de forma sencilla (fuente del PDF para inversores) |
-| `DEMO.md` | Guion para presentar la demo (`diario-demo`), con respuestas a las preguntas probables |
-| `KANBAN.md` | Qué queda, quién lo hace y qué está bloqueado |
-| `SPEC-mvp.md` | Especificación del MVP: criterios de aceptación, reglas, casos límite, tareas |
-| `oportunidad-extremadura-rifex-atesve.md` | Investigación: RIFEX, ayudas ATESVE, base legal, fuentes |
-| `plan-negocio-inversor.md` / `.pdf` | Plan de negocio completo |
-| `estrategia-negocio-ia-campo.md` | Estrategia, dolores, competencia y riesgos |
-| `investigacion-ia-agricultura-espana.md` | Competidores en el mundo y fuentes de datos |
+| **Cliente** | Técnicos de las agrupaciones de pymes agrícolas (ATESVE). En Extremadura hay 119; 27 son de olivar |
+| **Piloto** | Olivar · mosca del olivo · 2–3 técnicos |
+| **Estado v0** | ✅ Terminado y probado: 209 tests, CI en cada push e imagen Docker probada. Lo **simulado o pendiente** está en [`KANBAN.md`](KANBAN.md) |
 
-## Código (`mvp/`)
+---
+
+## 1. Probarlo en 2 minutos (sin claves ni internet)
 Requiere Python ≥ 3.12.
-
 ```bash
 cd mvp
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest -q              # tests
-bash ejemplo/demo_juan.sh        # demo de la historia de Juan con datos sintéticos (sin API)
-.venv/bin/diario-demo --salida demo_salida --pausa 2   # demo COMPLETA de la presentación (WhatsApp, IA, SiAR simulados)
+.venv/bin/pytest -q                                     # → "209 passed"
+.venv/bin/diario-demo --salida demo_salida --pausa 2    # historia completa (WhatsApp, IA y clima SIMULADOS)
+open demo_salida/panel.html                             # panel con el semáforo de las fincas
+```
+La demo cuenta la historia de Juan de principio a fin y genera:
+- `libro_visitas.xlsx`;
+- `rifex.csv`;
+- `memoria_2026.xlsx`;
+- `panel.html`.
+
+Al final de la demo se indica qué es real y qué es simulado. Guion para presentarla: [`DEMO.md`](DEMO.md).
+
+---
+
+## 2. Desplegar el servidor de WhatsApp (producción del piloto)
+**Qué hace falta:**
+- un servidor Linux con Docker y Docker Compose;
+- un dominio que apunte a él;
+- los puertos 80 y 443 abiertos.
+
+Caddy obtiene el certificado HTTPS automáticamente.
+
+### 2.1 Requisitos externos (una sola vez)
+| Qué | Dónde | Para qué |
+|---|---|---|
+| App de WhatsApp Business verificada: *token*, *phone number id* y *app secret* | Meta App Dashboard → WhatsApp → API Setup | Recibir y enviar mensajes |
+| *Verify token* (una cadena que inventáis) | Lo pegáis en Meta y en `.env` | Que Meta verifique el webhook |
+| Plantilla de utilidad `aviso_plaga` (idioma `es`, parámetro `{{mensaje}}`) **aprobada** | Meta → plantillas | Avisar a agricultores que no os han escrito en las últimas 24 h (norma de Meta) |
+| Clave de la API de Claude | Consola de Anthropic | Convertir el mensaje del técnico en ficha |
+| (Opcional) Token de SiAR | Alta en REGEUS del MAPA | Clima real en el semáforo y en la memoria |
+
+### 2.2 Instalar
+```bash
+git clone https://github.com/CristianyepesHackathons/aicampo.git && cd aicampo/deploy
+cp .env.example .env              # rellenar: DOMINIO y secretos (este archivo nunca se sube)
+cp -r datos.ejemplo datos         # rellenar datos/catalogo.csv y datos/config.toml
+docker compose up -d --build
+curl https://TU_DOMINIO/salud     # → ok
 ```
 
-### Uso real (fase A): el equipo procesa los audios que mandan los técnicos
-1. **Transcribir el audio.** La API de Claude no acepta audio: la transcripción es una pieza aparte, todavía por decidir.
-2. **Procesar** (necesita credenciales de la API en la variable `ANTHROPIC_API_KEY`; **nunca en el repo**):
-   ```bash
-   .venv/bin/diario --db datos_reales/t1.sqlite --tecnico T1 --catalogo datos_reales/catalogo_t1.csv \
-       --config datos_reales/config_t1.toml \
-       procesar --mensaje-id <id> --fecha-grabacion 2026-10-07T09:30:00+02:00 --texto "Parcela 12 de Juan, 8 moscas…"
-   ```
-3. Si sale **NO confirmable**, corregir con `corregir --ficha N --campo texto_parcela --valor "la del pozo"` y después `confirmar --ficha N`.
-4. Ver el riesgo de cada finca: `semaforo --zonas zonas.csv`. La zona se apunta a mano desde el visor de RIFEX. La temperatura sale de **SiAR** si el config tiene `[clima.estaciones]` y está definido `SIAR_TOKEN`; si no, se indica a mano con `--temp 24`. Si SiAR falla, el semáforo avisa y muestra "clima: sin datos".
-5. Aviso al agricultor: `aviso crear` → el técnico lo lee → `aviso aprobar --hash …` → `aviso enviar`. En la fase A, el texto aprobado se copia a WhatsApp a mano.
-6. Exportar: `exportar --libro libro.xlsx --rifex rifex.csv`.
-7. **Borrador de la memoria anual** (anexo VII): `memoria --anio 2026 --salida memoria_2026.xlsx`. Incluye el resumen (socios por sexo y superficie), el clima mensual de SiAR, los conteos semanales con una gráfica por plaga y el libro de visitas del año. La hoja Resumen lista lo que tiene que redactar el técnico.
+### 2.3 Rellenar `datos/`
+- **`catalogo.csv`:** socios y parcelas de la ATESVE.
+  - Columnas: `socio_id, nombre, nif, telefono, sexo, municipio, poligono, parcela, recinto, cultivo, variedad, superficie_ha, alias`.
+  - En `alias` van los nombres coloquiales separados por `|`.
+  - ⚠️ Contiene datos personales: **antes hay que firmar el contrato RGPD** con la ATESVE.
+- **`config.toml`:**
+  - `[semaforo]`: umbrales de capturas por trampa y día **fijados por el técnico**; los del ejemplo son inventados.
+  - `[validacion]`: valores máximos plausibles.
+  - `[whatsapp]`: plantilla y técnicos.
+  - `[whatsapp.tecnicos]`: relaciona el `from_user_id` (o el teléfono) de cada técnico con su id (`T1`…).
+  - `[clima.estaciones]` (opcional): relaciona cada municipio con su código de estación SiAR.
+- **Zona de RIFEX:** se apunta a mano en un `zonas.csv` (`municipio,fecha,nivel`) hasta tener acuerdo con la Junta.
 
-**Modelo:**
-- Por defecto, `claude-opus-5-5`, con respaldo automático del servidor si el modelo rechaza la petición.
-- Se cambia con `DIARIO_MODELO`, por ejemplo `claude-haiku-5-5`, que es más barato. **Decidirlo midiendo con audios reales.**
+### 2.4 Conectar con Meta
+En el App Dashboard → WhatsApp → Configuración:
+- **Callback URL:** `https://TU_DOMINIO/webhook`;
+- **Verify token:** el valor de `.env`;
+- suscribirse al campo `messages`.
 
-| Módulo | Qué hace |
+### 2.5 Operación diaria
+**El técnico, por WhatsApp:**
+- escribe la visita → recibe "Ficha 3… Responde OK 3";
+- responde `OK 3` → la ficha queda confirmada.
+
+**El equipo, desde el servidor:**
+```bash
+docker compose exec diario diario --db /datos/atesve.sqlite --tecnico T1 --catalogo /datos/catalogo.csv --config /datos/config.toml semaforo --zonas /datos/zonas.csv
+docker compose exec diario diario … aviso crear --socio S1 --texto "Juan, revisa la parcela 12 esta semana."
+docker compose exec diario diario … aviso proponer --id 1      # el técnico recibe "Responde SI 1-ab12cd34"
+docker compose exec diario diario … panel --salida /datos/panel.html --zonas /datos/zonas.csv
+docker compose exec diario diario … exportar --libro /datos/libro.xlsx --rifex /datos/rifex.csv
+docker compose exec diario diario … memoria --anio 2026 --salida /datos/memoria_2026.xlsx
+```
+(`…` = `--db /datos/atesve.sqlite --tecnico T1 --catalogo /datos/catalogo.csv --config /datos/config.toml`.)
+Cuando el técnico responde `SI 1-ab12cd34`, el aviso sale al agricultor con la plantilla aprobada.
+
+**Copia de seguridad:** `deploy/datos/atesve.sqlite`. Hay que copiarla fuera del servidor cada día; hoy no está automatizado (ver kanban).
+
+### 2.6 Qué está comprobado del despliegue
+| Comprobación | Estado |
 |---|---|
-| `extraccion.py` | Transcripción → fichas con un esquema JSON estricto. Lo que no se dijo queda `null`; la fecha y los datos del socio no los decide la IA |
-| `catalogo.py` | Socios y parcelas SIGPAC del técnico. Si hay duda entre varias parcelas, pregunta; nunca elige sola |
-| `validacion.py` | Revisa la ficha que devuelve la IA. Los datos del socio salen del catálogo |
-| `semaforo.py` | Semáforo por finca: zona + conteo + clima. Sin datos da "sin datos", nunca verde |
-| `almacen.py` | Base de datos SQLite. El mensaje y sus fichas se guardan juntos, en una sola operación (sin duplicados y sin pérdidas) |
-| `avisos.py` | Ningún aviso sale sin el "Sí" del técnico, sobre ese mismo texto, en las últimas 48 h, y una sola vez |
-| `exportar.py` | Excel del libro de visitas (anexo V) y CSV de conteos para RIFEX |
-| `cli.py` | Línea de comandos de la fase A: `procesar`, `corregir`, `confirmar`, `semaforo`, `aviso`, `exportar` |
-| `clima.py` | Temperatura media de los días completos anteriores desde la API de SiAR. Si hay menos de la mitad de los días con dato, da "sin datos". El token nunca se muestra |
-| `whatsapp.py` | WhatsApp Cloud API: verificación del webhook, firma HMAC, lectura de mensajes, envío de texto y plantillas, descarga de audios |
-| `servidor.py` | Fase B: `diario-servidor`, el webhook. El técnico escribe → ficha; `OK n` → confirma; `SI n-código` → envía el aviso al agricultor |
-| `memoria.py` | Borrador de la memoria anual (anexo VII) en `.xlsx`. Las hojas sin datos lo dicen; nunca salen vacías |
-| `evaluar.py` | `diario-evaluar casos.jsonl --salidas salidas.jsonl`: % de campos que corrige el técnico (A2: ≤ 10 %) y datos **inventados** (deben ser 0) |
+| La imagen se construye; usuario sin privilegios (uid 10001); `/salud` responde 200 y el healthcheck pasa a *healthy* | ✅ probado con Docker local |
+| Verificación de Meta (200 / 403); POST firmado 200 y sin firma 401; base de datos en el volumen; sin secretos en el log | ✅ probado con peticiones HTTP reales al contenedor |
+| Si falta algún secreto, el contenedor no arranca y dice cuál | ✅ probado |
+| `Caddyfile` | ✅ Caddy 2.11.9 lo da por válido |
+| `compose.yaml` completo, certificado real y mensajes reales con Meta y Claude | 🤔 **sin probar**: faltan servidor, dominio y credenciales |
 
-**Estado:**
-- T1–T10 (incluido el borrador de memoria anual), el clima de SiAR y la fase B (WhatsApp) terminados: 199 tests, ejecutados también en GitHub Actions en cada push. Falta el conjunto de 50 audios reales para medir A2.
-- **Sin probar todavía:** las llamadas reales a Claude, SiAR y Meta (no hay credenciales en este equipo) y la transcripción de audio. El servidor sí se ha probado como proceso real con peticiones HTTP: verificación, firma y log.
+---
 
-### Fase B: WhatsApp automático (`diario-servidor`)
-1. **En Meta (App Dashboard):** crear la app de WhatsApp Business, verificar la empresa y obtener el token, el *phone number id* y el *app secret*. Inventar un *verify token*.
-2. **Plantilla de utilidad** para los avisos a agricultores. Meta solo permite texto libre dentro de las 24 h siguientes a que el usuario escriba; fuera de ese plazo hace falta una plantilla aprobada. Propuesta: nombre `aviso_plaga`, idioma `es`, cuerpo *"Aviso de tu técnico de sanidad vegetal: {{mensaje}}"*. **Sin comprobar** que Meta apruebe una plantilla cuyo cuerpo es casi todo variable.
-3. **Arrancar el servidor:**
-   ```bash
-   export WHATSAPP_TOKEN=… WHATSAPP_PHONE_NUMBER_ID=… WHATSAPP_APP_SECRET=… WHATSAPP_VERIFY_TOKEN=… ANTHROPIC_API_KEY=…
-   .venv/bin/diario-servidor --db datos_reales/atesve.sqlite --catalogo datos_reales/catalogo.csv --config datos_reales/config.toml
-   ```
-   Escucha en `127.0.0.1:8080`. Para que Meta llegue, hay que publicarlo con HTTPS (proxy inverso o túnel) y poner la URL `https://…/webhook` en *Callback URL*.
-4. **Flujo del técnico por WhatsApp:**
-   - escribe la visita → recibe "Ficha 3: … Responde OK 3";
-   - escribe `OK 3` → la ficha queda confirmada;
-   - el equipo lanza `diario … aviso crear` y después `aviso proponer --id 4` → el técnico recibe el texto con `SI 4-ab12cd34`;
-   - lo responde → el aviso sale al agricultor con la plantilla.
-   - El código de 8 caracteres identifica el texto exacto que leyó: si el texto cambia, la aprobación no vale.
-5. **Seguridad:**
-   - se rechazan las peticiones sin firma válida (401);
-   - se ignoran los remitentes que no son técnicos;
-   - los reintentos de Meta no duplican fichas ni vuelven a llamar a Claude;
-   - el log no guarda la query string, que lleva el verify token.
-6. **Pendiente:**
-   - los audios responden "envía el texto" hasta que se decida cómo transcribirlos;
-   - `wsgiref` sirve para el piloto, no para producción.
+## 3. Uso sin servidor (fase A, CLI)
+Para procesar a mano el texto que mandan los técnicos (necesita `ANTHROPIC_API_KEY` en el entorno):
+```bash
+.venv/bin/diario --db t1.sqlite --tecnico T1 --catalogo catalogo.csv --config config.toml \
+    procesar --mensaje-id m1 --fecha-grabacion 2026-10-07T09:30:00+02:00 --texto "Parcela 12 de Juan, ocho moscas en un día"
+```
+**Comandos:**
+- `corregir`;
+- `confirmar`;
+- `semaforo`;
+- `panel`;
+- `aviso crear|aprobar|proponer|enviar`;
+- `exportar`;
+- `memoria`.
 
-## Reglas del proyecto
-- **Nunca subir datos reales de agricultores** (NIF, teléfonos, audios). El `.gitignore` los bloquea.
+Además, `diario-evaluar` mide la calidad de la IA con audios reales.
+
+---
+
+## 4. Cómo está hecho
+| Módulo (`mvp/src/diario/`) | Qué hace |
+|---|---|
+| `extraccion.py` | Texto del técnico → fichas con Claude y un esquema JSON estricto. Lo que no se dijo queda `null`; la fecha y los datos del socio no los decide la IA |
+| `catalogo.py` · `validacion.py` | Parcelas SIGPAC del técnico. Si hay duda, pregunta; nunca elige sola. Los datos del socio salen del catálogo |
+| `semaforo.py` | Zona + conteo + clima → nivel con su porqué. Sin datos = "SIN DATOS", nunca verde |
+| `almacen.py` | SQLite. Mensaje y fichas en una sola transacción: sin duplicados ni pérdidas |
+| `avisos.py` | Ningún aviso sale sin el "Sí" del técnico sobre ese mismo texto, en menos de 48 h y una sola vez |
+| `whatsapp.py` · `servidor.py` | Webhook de Meta: firma HMAC, BSUID, reintentos, `OK n` y `SI n-código`, plantillas, `/salud` |
+| `clima.py` | SiAR: media de los días completos; con menos de la mitad de días con dato, "sin datos". El token nunca se muestra |
+| `exportar.py` · `memoria.py` · `panel.py` | Libro de visitas (anexo V), CSV para RIFEX, memoria anual (anexo VII) con gráficas y panel HTML |
+| `evaluar.py` | A2: % de campos corregidos (≤ 10 %) y datos inventados (deben ser 0) |
+| `simulacion.py` | `diario-demo`: la historia completa con las piezas externas simuladas y marcadas |
+
+**Reglas del proyecto:**
+- **No subir nunca datos reales** de agricultores: el `.gitignore` los bloquea.
 - **La IA no recomienda tratamientos:** los decide y firma el técnico (RD 1311/2012).
-- **No leer RIFEX de forma automática** sin permiso de la Junta de Extremadura.
-- **Umbrales del semáforo:** los fija el técnico. Los de los tests son sintéticos.
+- **No leer RIFEX de forma automática** sin permiso de la Junta.
+- **Los secretos solo van en `.env` o en variables de entorno.**
+
+## 5. Documentos
+| Archivo | Qué es |
+|---|---|
+| [`KANBAN.md`](KANBAN.md) | **Qué queda**: lo simulado, lo fijado a mano en el código y los siguientes pasos |
+| [`DEMO.md`](DEMO.md) | Guion de la presentación y respuestas a preguntas probables |
+| [`SPEC-mvp.md`](SPEC-mvp.md) | Especificación: criterios de aceptación, reglas y casos límite |
+| `idea-simple-inversores.md` · `Idea-negocio-IA-campo-FINAL.pdf` | La idea explicada de forma sencilla, para inversores |
+| `lista-atesve.md` · `atesve-extremadura.csv` | Las 119 ATESVE (DOE 2026) y la lista de llamadas de olivar |
+| `oportunidad-extremadura-rifex-atesve.md` | Investigación: RIFEX, ayudas y base legal |
+| `plan-negocio-inversor.md` · `estrategia-negocio-ia-campo.md` · `investigacion-ia-agricultura-espana.md` | Plan de negocio, estrategia y competencia |

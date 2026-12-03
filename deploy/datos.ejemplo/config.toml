@@ -1,0 +1,29 @@
+# ⚠ UMBRALES SINTÉTICOS para la demo. NO son valores agronómicos: los fija el técnico de cada ATESVE.
+[semaforo]
+umbral_amarillo = 1      # capturas por trampa y día
+umbral_naranja = 5
+umbral_rojo = 10
+temp_fav_min = 20        # °C, temperatura media favorable a la plaga
+temp_fav_max = 30
+max_edad_zona_dias = 7
+max_edad_conteo_dias = 10
+nivel_aviso = "NARANJA"
+
+[validacion]
+max_capturas = 500
+
+# Clima automático desde SiAR (opcional). Si se pasa --temp, manda --temp.
+# Requiere SIAR_TOKEN en el entorno (token personal del registro REGEUS del MAPA; nunca en este archivo).
+# Los códigos de estación se consultan en {SiAR}/API/V1/Info/ESTACIONES (campo "Codigo"). No están comprobados.
+# [clima]
+# dias = 7
+# [clima.estaciones]
+# "Don Benito" = "CODIGO_SIAR"
+
+# Fase B: WhatsApp (opcional). Secretos SOLO por entorno: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID,
+# WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN (y ANTHROPIC_API_KEY para la extracción).
+[whatsapp]
+plantilla_aviso = "aviso_plaga"   # plantilla de utilidad aprobada por Meta, con parámetro {{mensaje}}
+idioma = "es"
+[whatsapp.tecnicos]
+"ES.1234567890" = "T1"            # from_user_id (BSUID) o teléfono del técnico → id de técnico

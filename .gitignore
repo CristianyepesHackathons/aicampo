@@ -27,3 +27,6 @@ rifex*.csv
 .DS_Store
 .claude/settings.local.json
 demo_salida/
+!.env.example
+deploy/.env
+deploy/datos/

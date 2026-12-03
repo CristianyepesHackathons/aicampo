@@ -242,3 +242,12 @@ def test_log_de_acceso_no_incluye_query_string():
         == "GET /webhook 200"
     assert _linea_log("POST /webhook HTTP/1.1", "401") == "POST /webhook 401"
     assert _linea_log("basura", "400") == "? ? 400"
+
+
+def test_salud_responde_200_sin_tocar_datos(mundo):
+    # para el healthcheck de Docker: no debe requerir firma ni abrir la base de datos
+    app, db, _ = mundo
+    entorno = {"REQUEST_METHOD": "GET", "PATH_INFO": "/salud", "QUERY_STRING": ""}
+    estado = {}
+    cuerpo = b"".join(app()(entorno, lambda s, h: estado.update(s=s)))
+    assert estado["s"].startswith("200") and cuerpo == b"ok" and not db.exists()
