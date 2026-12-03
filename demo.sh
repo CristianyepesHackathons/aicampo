@@ -57,11 +57,10 @@ con_docker() {
   docker build -q -t aicampo-diario mvp >/dev/null
   # Se ejecuta dentro del contenedor y los resultados se copian fuera con `docker cp`: no depende de qué
   # carpetas comparta Docker con el anfitrión (Docker Desktop, Colima, Linux) ni de los permisos de usuario.
-  local cid
-  cid="$(docker create aicampo-diario diario-demo --salida /tmp/salida --pausa "$PAUSA")"
-  trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
-  docker start -a "$cid"
-  docker cp "$cid:/tmp/salida/." "$SALIDA_ABS/"
+  CID="$(docker create aicampo-diario diario-demo --salida /tmp/salida --pausa "$PAUSA")"
+  trap 'docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT   # se borra siempre, también si algo falla
+  docker start -a "$CID"
+  docker cp "$CID:/tmp/salida/." "$SALIDA_ABS/"
 }
 
 if [ "${FORZAR_DOCKER:-0}" = "1" ]; then
